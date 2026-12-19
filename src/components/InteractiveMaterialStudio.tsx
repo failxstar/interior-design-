@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sun, Moon, Layers, Sparkles, Check, Info } from 'lucide-react';
+import { Sun, Moon, Layers, Sparkles, Check, Info, ArrowUpRight } from 'lucide-react';
 import { formatINRFull } from '../data/estimator';
 
 interface StudioHotspot {
@@ -69,8 +69,8 @@ const COUNTERTOP_OPTIONS = [
 ];
 
 const HARDWARE_OPTIONS = [
-  { id: 'brass', name: 'Brushed Champagne Brass', swatch: '#C2A068', addFlat: 18500 },
-  { id: 'matte-black', name: 'Anodized Obsidian Black', swatch: '#262423', addFlat: 14500 },
+  { id: 'brass', name: 'Brushed Champagne Brass', swatch: '#C6A46A', addFlat: 18500 },
+  { id: 'matte-black', name: 'Anodized Obsidian Black', swatch: '#211C1C', addFlat: 14500 },
   { id: 'titanium', name: 'Satin Brushed Titanium', swatch: '#8E9296', addFlat: 16500 },
 ];
 
@@ -175,26 +175,21 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
 
   const sceneImg = scene === 'kitchen' ? '/images/kitchen-studio.jpg' : '/images/hero-living.jpg';
   const lightingOverlay =
-    lightingMood === 'warm'
-      ? 'rgba(225, 165, 95, 0.10)'
-      : 'rgba(215, 232, 250, 0.08)';
+    lightingMood === 'warm' ? 'rgba(225, 165, 95, 0.12)' : 'rgba(215, 232, 250, 0.08)';
 
   return (
-    <section
-      id="studio"
-      className="bg-arch-grid-dark border-b border-[var(--border-dark)] bg-[var(--surface-dark)] py-20 text-white"
-    >
-      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+    <div className="bg-arch-grid-dark bg-[var(--wine)] py-14 text-[var(--ivory)] md:py-20">
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
         {/* Header */}
-        <div className="flex flex-col justify-between gap-6 border-b border-[var(--border-dark)] pb-8 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-5 border-b border-[var(--line-light)] pb-7 lg:flex-row lg:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-[#e6a488]">
+            <div className="ui-eyebrow text-[var(--gold)]">
               <Sparkles className="h-3.5 w-3.5" />
-              Interactive Architectural Studio
+              Live Material &amp; Lighting Explorer
             </div>
-            <h2 className="font-display mt-3 text-3xl font-medium text-white sm:text-5xl">
-              Live Material, Lighting & Hardware Explorer
-            </h2>
+            <h3 className="statement statement-light mt-2 text-3xl text-[var(--ivory)] sm:text-5xl">
+              Touch finishes &amp; <em>architectural hotspots</em>
+            </h3>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -204,10 +199,10 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
                 setScene('kitchen');
                 setActiveSpotId('island');
               }}
-              className={`rounded-md px-4 py-2 text-xs font-semibold transition ${
+              className={`rounded-full px-4 py-2 text-[11px] font-bold tracking-[0.14em] uppercase transition ${
                 scene === 'kitchen'
-                  ? 'bg-white text-[var(--ink-espresso)]'
-                  : 'border border-white/20 text-white/80 hover:bg-white/10'
+                  ? 'bg-[var(--gold)] text-[var(--wine)]'
+                  : 'border border-white/25 text-[var(--ivory)]/80 hover:border-[var(--gold)]'
               }`}
             >
               Modular Kitchen Suite
@@ -218,10 +213,10 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
                 setScene('living');
                 setActiveSpotId('fluted-wall');
               }}
-              className={`rounded-md px-4 py-2 text-xs font-semibold transition ${
+              className={`rounded-full px-4 py-2 text-[11px] font-bold tracking-[0.14em] uppercase transition ${
                 scene === 'living'
-                  ? 'bg-white text-[var(--ink-espresso)]'
-                  : 'border border-white/20 text-white/80 hover:bg-white/10'
+                  ? 'bg-[var(--gold)] text-[var(--wine)]'
+                  : 'border border-white/25 text-[var(--ivory)]/80 hover:border-[var(--gold)]'
               }`}
             >
               Living Architecture
@@ -229,9 +224,9 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
             <button
               type="button"
               onClick={() => setShowHotspots(!showHotspots)}
-              className={`flex items-center gap-1.5 rounded-md border px-3.5 py-2 text-xs font-medium transition ${
+              className={`flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[11px] font-semibold transition ${
                 showHotspots
-                  ? 'border-[#e6a488]/60 bg-[#e6a488]/15 text-[#f4d4c5]'
+                  ? 'border-[var(--gold)]/60 bg-[var(--burgundy)] text-[var(--gold)]'
                   : 'border-white/20 text-white/75 hover:bg-white/10'
               }`}
             >
@@ -242,18 +237,17 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
         </div>
 
         {/* Main Studio Grid */}
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Interactive Viewport */}
           <div className="lg:col-span-8">
-            <div className="relative overflow-hidden rounded-xl border border-[var(--border-dark)] bg-[#14110f]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--gold)]/25 bg-[#1b090e] shadow-[var(--shadow-deep)]">
               <div className="relative aspect-[16/10] w-full overflow-hidden">
                 <img
                   src={sceneImg}
                   alt={scene === 'kitchen' ? 'Modular Kitchen Studio' : 'Living Room Studio'}
                   style={{ filter: finish.filterCss }}
-                  className="h-full w-full object-cover transition-all duration-500"
+                  className="h-full w-full object-cover transition-all duration-700"
                 />
-                {/* Lighting mood tint */}
                 <div
                   className="pointer-events-none absolute inset-0 transition-colors duration-500"
                   style={{ backgroundColor: lightingOverlay, mixBlendMode: 'soft-light' }}
@@ -270,20 +264,20 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
                         onClick={() => setActiveSpotId(spot.id)}
                         style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
                         aria-label={`Inspect ${spot.title}`}
-                        className={`group absolute -translate-x-1/2 -translate-y-1/2 transition-transform ${
-                          isActive ? 'z-20 scale-110' : 'z-10 hover:scale-110'
+                        className={`group absolute -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 ${
+                          isActive ? 'z-20 scale-115' : 'z-10 hover:scale-110'
                         }`}
                       >
                         <span
                           className={`flex h-8 w-8 items-center justify-center rounded-full border-2 shadow-lg transition ${
                             isActive
-                              ? 'border-white bg-[var(--accent-crimson)] text-white'
-                              : 'border-white/90 bg-[#1c1815]/85 text-white hover:bg-[var(--accent-crimson)]'
+                              ? 'border-[var(--ivory)] bg-[var(--gold)] text-[var(--wine)]'
+                              : 'border-[var(--gold)]/85 bg-[var(--burgundy)]/90 text-[var(--gold)] hover:bg-[var(--gold)] hover:text-[var(--wine)]'
                           }`}
                         >
                           <span className="h-2 w-2 rounded-full bg-current" />
                         </span>
-                        <span className="pointer-events-none absolute left-1/2 top-full mt-1.5 hidden -translate-x-1/2 whitespace-nowrap rounded bg-[#1c1815]/95 px-2.5 py-1 text-[11px] font-medium text-white shadow-md group-hover:block">
+                        <span className="pointer-events-none absolute left-1/2 top-full mt-2 hidden -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--wine)]/95 px-3 py-1 text-[11px] font-medium text-[var(--gold)] shadow-lg group-hover:block">
                           {spot.title}
                         </span>
                       </button>
@@ -291,30 +285,30 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
                   })}
               </div>
 
-              {/* Bottom Viewport Strip: Active Hotspot + Lighting Toggle */}
-              <div className="flex flex-col justify-between gap-4 border-t border-[var(--border-dark)] bg-[#1c1815] p-5 sm:flex-row sm:items-center">
+              {/* Bottom Viewport Strip */}
+              <div className="flex flex-col justify-between gap-4 border-t border-[var(--line-light)] bg-[var(--burgundy)]/70 p-5 sm:flex-row sm:items-center">
                 <div className="max-w-xl">
-                  <div className="flex items-center gap-2 text-xs font-medium text-[#e6a488]">
+                  <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-[var(--gold)] uppercase">
                     <span>Selected Component</span>
                     <span>·</span>
                     <span>{activeSpot.brand}</span>
                   </div>
                   <div className="mt-1 flex flex-wrap items-baseline gap-3">
-                    <h3 className="text-base font-semibold text-white">{activeSpot.title}</h3>
-                    <span className="rounded bg-white/10 px-2 py-0.5 text-xs font-semibold text-[#f3ece2] tabular-nums">
+                    <h4 className="font-display text-xl font-medium text-white">{activeSpot.title}</h4>
+                    <span className="rounded-full bg-[var(--wine)] px-2.5 py-0.5 text-xs font-semibold text-[var(--gold)] tabular-nums">
                       {activeSpot.priceDelta}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#b9afa3]">{activeSpot.detail}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--ivory)]/75">{activeSpot.detail}</p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2 rounded-lg border border-white/10 bg-[#27221e] p-1">
+                <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--gold)]/30 bg-[var(--wine)] p-1">
                   <button
                     type="button"
                     onClick={() => setLightingMood('warm')}
-                    className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                    className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
                       lightingMood === 'warm'
-                        ? 'bg-[#d99962] text-[#1c1815]'
+                        ? 'bg-[var(--gold)] text-[var(--wine)]'
                         : 'text-white/75 hover:text-white'
                     }`}
                   >
@@ -324,9 +318,9 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
                   <button
                     type="button"
                     onClick={() => setLightingMood('daylight')}
-                    className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                    className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
                       lightingMood === 'daylight'
-                        ? 'bg-white text-[#1c1815]'
+                        ? 'bg-[var(--ivory)] text-[var(--wine)]'
                         : 'text-white/75 hover:text-white'
                     }`}
                   >
@@ -339,15 +333,15 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
           </div>
 
           {/* Right Configurator Panel */}
-          <div className="flex flex-col justify-between rounded-xl border border-[var(--border-dark)] bg-[var(--surface-dark-elevated)] p-6 lg:col-span-4">
+          <div className="flex flex-col justify-between rounded-2xl border border-[var(--gold)]/25 bg-[var(--burgundy)] p-6 lg:col-span-4">
             <div className="space-y-6">
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-xs font-semibold text-[#e6a488]">
+                  <span className="flex items-center gap-2 text-[11px] font-bold tracking-[0.16em] text-[var(--gold)] uppercase">
                     <Layers className="h-3.5 w-3.5" />
-                    1. Cabinetry Surface Finish
+                    1. Cabinetry Surface
                   </span>
-                  <span className="text-xs text-[#b9afa3]">{finish.durability}</span>
+                  <span className="text-[11px] text-[var(--ivory)]/70">{finish.durability}</span>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2.5">
                   {CABINET_FINISHES.map((item) => {
@@ -357,19 +351,23 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
                         key={item.id}
                         type="button"
                         onClick={() => setFinishId(item.id)}
-                        className={`flex items-center gap-2.5 rounded-lg border p-2.5 text-left transition ${
+                        className={`flex items-center gap-2.5 rounded-xl border p-2.5 text-left transition ${
                           active
-                            ? 'border-[#e6a488] bg-white/10'
-                            : 'border-white/10 bg-black/20 hover:border-white/25'
+                            ? 'border-[var(--gold)] bg-[var(--wine)]'
+                            : 'border-white/15 bg-black/20 hover:border-white/35'
                         }`}
                       >
                         <span
-                          className="h-7 w-7 shrink-0 rounded-md border border-white/20"
+                          className="h-7 w-7 shrink-0 rounded-md border border-white/25"
                           style={{ backgroundColor: item.swatch }}
                         />
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold text-white">{item.name}</div>
-                          <div className="truncate text-[10px] text-[#b9afa3]">{item.textureLabel}</div>
+                          <div className="text-[11px] font-semibold leading-tight text-white">
+                            {item.name}
+                          </div>
+                          <div className="mt-0.5 text-[10px] leading-tight text-[var(--ivory)]/65">
+                            {item.textureLabel}
+                          </div>
                         </div>
                       </button>
                     );
@@ -378,7 +376,9 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
               </div>
 
               <div>
-                <span className="text-xs font-semibold text-[#e6a488]">2. Worktop & Stone Slab</span>
+                <span className="text-[11px] font-bold tracking-[0.16em] text-[var(--gold)] uppercase">
+                  2. Worktop &amp; Stone Slab
+                </span>
                 <div className="mt-2.5 space-y-2">
                   {COUNTERTOP_OPTIONS.map((c) => {
                     const active = c.id === counterId;
@@ -387,10 +387,10 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
                         key={c.id}
                         type="button"
                         onClick={() => setCounterId(c.id)}
-                        className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition ${
+                        className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs transition ${
                           active
-                            ? 'border-[#e6a488] bg-white/10 text-white'
-                            : 'border-white/10 bg-black/20 text-[#d0c7bc] hover:border-white/25'
+                            ? 'border-[var(--gold)] bg-[var(--wine)] text-white'
+                            : 'border-white/15 bg-black/20 text-[var(--ivory)]/80 hover:border-white/35'
                         }`}
                       >
                         <span className="flex items-center gap-2.5">
@@ -400,7 +400,7 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
                           />
                           {c.name}
                         </span>
-                        {active && <Check className="h-3.5 w-3.5 text-[#e6a488]" />}
+                        {active && <Check className="h-3.5 w-3.5 text-[var(--gold)]" />}
                       </button>
                     );
                   })}
@@ -408,7 +408,9 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
               </div>
 
               <div>
-                <span className="text-xs font-semibold text-[#e6a488]">3. Architectural Hardware</span>
+                <span className="text-[11px] font-bold tracking-[0.16em] text-[var(--gold)] uppercase">
+                  3. Architectural Hardware
+                </span>
                 <div className="mt-2.5 grid grid-cols-3 gap-2">
                   {HARDWARE_OPTIONS.map((h) => {
                     const active = h.id === hardwareId;
@@ -417,10 +419,10 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
                         key={h.id}
                         type="button"
                         onClick={() => setHardwareId(h.id)}
-                        className={`flex flex-col items-center rounded-lg border px-2 py-2.5 text-center transition ${
+                        className={`flex flex-col items-center rounded-xl border px-2 py-2.5 text-center transition ${
                           active
-                            ? 'border-[#e6a488] bg-white/10 text-white'
-                            : 'border-white/10 bg-black/20 text-[#c9bfb4] hover:border-white/25'
+                            ? 'border-[var(--gold)] bg-[var(--wine)] text-white'
+                            : 'border-white/15 bg-black/20 text-[var(--ivory)]/75 hover:border-white/35'
                         }`}
                       >
                         <span
@@ -435,17 +437,18 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
               </div>
             </div>
 
-            {/* Live Spec Quote Footer */}
-            <div className="mt-6 border-t border-[var(--border-dark)] pt-5">
+            <div className="mt-6 border-t border-white/15 pt-5">
               <div className="flex items-baseline justify-between">
-                <span className="text-xs text-[#b9afa3]">Configured Suite Estimate</span>
-                <span className="text-xs font-medium text-[#e6a488] tabular-nums">
+                <span className="text-xs text-[var(--ivory)]/75">Configured Suite Estimate</span>
+                <span className="text-xs font-semibold text-[var(--gold)] tabular-nums">
                   {formatINRFull(estimatedModuleRate)} / sq. ft.
                 </span>
               </div>
-              <div className="mt-1 text-2xl font-semibold text-white tabular-nums">
+              <div className="mt-1 font-display text-3xl font-medium text-white tabular-nums">
                 {formatINRFull(sampleSuiteEstimate)}
-                <span className="ml-1.5 text-xs font-normal text-[#b9afa3]">installed turnkey</span>
+                <span className="ml-1.5 font-sans text-xs font-normal text-[var(--ivory)]/65">
+                  installed turnkey
+                </span>
               </div>
 
               <button
@@ -455,14 +458,15 @@ export function InteractiveMaterialStudio({ onBookWithSpec }: InteractiveMateria
                     `Material Studio Spec: ${scene === 'kitchen' ? 'Modular Kitchen' : 'Living Suite'} · ${finish.name} · ${counter.name} · ${hardware.name} (${formatINRFull(sampleSuiteEstimate)})`
                   )
                 }
-                className="mt-4 w-full rounded-md bg-[var(--accent-crimson)] py-3 text-sm font-semibold text-white transition hover:bg-[var(--accent-crimson-hover)]"
+                className="btn-pill btn-gold mt-4 w-full py-3.5"
               >
-                Order Sample Kit & Book Consultation
+                Order Sample Kit &amp; Consult
+                <ArrowUpRight className="h-4 w-4" />
               </button>
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

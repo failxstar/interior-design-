@@ -188,7 +188,7 @@ export function FloorplanPlanner({ onBookFloorplan }: FloorplanPlannerProps) {
                           !isActive
                             ? 'bg-[var(--bg-linen)] text-[var(--ink-stone)]'
                             : tier === 'luxe'
-                            ? 'bg-[#2e2824] text-white'
+                            ? 'bg-[var(--burgundy)] text-[var(--gold)]'
                             : tier === 'signature'
                             ? 'bg-[#fdeeef] text-[var(--accent-crimson-hover)]'
                             : 'bg-[#e8f3e8] text-[#46694a]'

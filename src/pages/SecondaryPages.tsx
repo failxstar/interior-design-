@@ -94,7 +94,7 @@ export function PortfolioPage({ onOpenQuote }: PortfolioPageProps) {
             >
               <div className="relative aspect-[16/10] bg-[var(--surface-dark)]">
                 <img src={home.image} alt={home.title} className="h-full w-full object-cover" />
-                <span className="absolute left-4 top-4 rounded bg-[#2e2824]/88 px-2.5 py-1 text-[11px] font-semibold text-white">
+                <span className="absolute left-4 top-4 rounded-full bg-[var(--wine)]/90 px-3 py-1 text-[11px] font-semibold text-[var(--gold)]">
                   COMPLETED · {home.timeline}
                 </span>
               </div>
@@ -170,11 +170,11 @@ export function ExperienceCentresPage({ onOpenQuote }: ExperienceCentresPageProp
 
   return (
     <div className="bg-[var(--bg-ivory)] pb-20">
-      <div className="bg-[#2e2824] py-16 text-white">
+      <div className="bg-[var(--burgundy)] py-16 text-white">
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-          <span className="ui-eyebrow text-[#e6a488]">28 Experience Centres Across India</span>
+          <span className="ui-eyebrow text-[var(--gold)]">28 Experience Centres Across India</span>
           <h1 className="font-display mt-2 text-4xl font-normal sm:text-6xl">
-            Find the best <em className="italic text-[#e6a488]">interior designers</em> near you
+            Find the best <em className="italic text-[var(--gold)]">interior designers</em> near you
           </h1>
           <div className="mt-6 flex max-w-xl flex-col gap-3 sm:flex-row">
             <input
@@ -182,7 +182,7 @@ export function ExperienceCentresPage({ onOpenQuote }: ExperienceCentresPageProp
               value={cityQuery}
               onChange={(e) => setCityQuery(e.target.value)}
               placeholder="Search city or studio..."
-              className="flex-1 rounded-md border border-white/20 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-white/60 focus:border-[#e6a488] focus:outline-none"
+              className="flex-1 rounded-md border border-white/20 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-white/60 focus:border-[var(--gold)] focus:outline-none"
             />
             <select
               aria-label="Appointment type"
@@ -192,7 +192,7 @@ export function ExperienceCentresPage({ onOpenQuote }: ExperienceCentresPageProp
                   e.target.value as '30-min EC Tour' | '60-min Design Consultation'
                 )
               }
-              className="rounded-md border border-white/20 bg-[#241f1b] px-3.5 py-3 text-xs font-semibold text-white"
+              className="rounded-md border border-white/20 bg-[var(--wine)] px-3.5 py-3 text-xs font-semibold text-white"
             >
               <option>30-min EC Tour</option>
               <option>60-min Design Consultation</option>
@@ -336,7 +336,7 @@ export function HowItWorksPage({ onOpenQuote }: HowItWorksPageProps) {
             </div>
 
             <div className="rounded-xl border border-[var(--border-travertine)] bg-[var(--surface-dark)] p-7 text-white lg:col-span-5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#e6a488]">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--gold)]">
                 <Star className="h-4 w-4 fill-current" />
                 The Livora Edge
               </div>

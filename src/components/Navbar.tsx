@@ -1,15 +1,14 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   MapPin,
   ChevronDown,
   Bookmark,
-  Menu,
   X,
-  Compass,
   Search,
-  Phone,
-  ArrowRight,
+  ArrowUpRight,
   Sparkles,
+  Menu,
 } from 'lucide-react';
 import { BRAND } from '../data/brand';
 import { CalculatorMode } from '../data/estimator';
@@ -26,6 +25,23 @@ interface NavbarProps {
   onOpenQuote: (context?: string) => void;
 }
 
+const FULL_MENU_ROUTES: {
+  num: string;
+  label: string;
+  route: AppRoute;
+  offering?: OfferingSubTab;
+  calcMode?: CalculatorMode;
+}[] = [
+  { num: '01', label: 'Studio Overview', route: 'home' },
+  { num: '02', label: 'Offerings & Craft', route: 'offerings', offering: 'full-home' },
+  { num: '03', label: 'Design Ideas', route: 'design-ideas' },
+  { num: '04', label: 'Price Calculators', route: 'calculators', calcMode: 'home' },
+  { num: '05', label: 'Delivered Residences', route: 'portfolio' },
+  { num: '06', label: 'Experience Centres', route: 'experience-centres' },
+  { num: '07', label: 'Process & Team', route: 'how-it-works' },
+  { num: '08', label: 'Editorial Journal', route: 'magazine' },
+];
+
 export function Navbar({
   currentRoute,
   selectedCity,
@@ -35,8 +51,8 @@ export function Navbar({
   onOpenBoard,
   onOpenQuote,
 }: NavbarProps) {
-  const [openMenu, setOpenMenu] = useState<'offerings' | 'calculators' | 'more' | null>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<'offerings' | 'calculators' | null>(null);
+  const [overlayOpen, setOverlayOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
 
@@ -63,113 +79,231 @@ export function Navbar({
     options?: { offering?: OfferingSubTab; calcMode?: CalculatorMode }
   ) => {
     setOpenMenu(null);
-    setMobileOpen(false);
+    setOverlayOpen(false);
     setSearchFocused(false);
     onNavigate(route, options);
   };
 
   return (
-    <header
-      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[#faf8f5]/95 backdrop-blur-md"
-      onMouseLeave={() => setOpenMenu(null)}
-    >
-      {/* Top Maroon Promo Strip (matches livspace.com/in) */}
-      <div className="bg-[#4a0e17] px-4 py-1.5 text-center text-[11px] font-medium tracking-[0.14em] text-white uppercase">
-        <span className="opacity-90">The Studio Winter Edit · Up to 20% off Select Modular Upgrades · </span>
-        <button
-          type="button"
-          onClick={() => navTo('calculators', { calcMode: 'home' })}
-          className="inline-flex items-center gap-1 font-semibold underline decoration-white/60 underline-offset-2 hover:text-[#f6d5c7]"
-        >
-          Calculate Estimate
-          <ArrowRight className="h-3 w-3" />
-        </button>
-      </div>
+    <>
+      <header
+        className="sticky top-0 z-40 border-b border-[var(--line)] bg-[#f5f0e8]/92 backdrop-blur-lg"
+        onMouseLeave={() => setOpenMenu(null)}
+      >
+        {/* Monumental Burgundy & Gold Top Strip */}
+        <div className="bg-[var(--wine)] px-4 py-1.5 text-center text-[10px] font-semibold tracking-[0.22em] text-[var(--ivory)] uppercase">
+          <span className="text-[var(--gold)]">Atelier Edit</span>
+          <span className="mx-2 opacity-40">·</span>
+          <span className="opacity-90">45-Day Turnkey Delivery &amp; Lifetime* Structural Warranty</span>
+          <button
+            type="button"
+            onClick={() => navTo('calculators', { calcMode: 'home' })}
+            className="ml-2.5 inline-flex items-center gap-1 text-[var(--gold)] underline decoration-[var(--gold)]/50 underline-offset-2 hover:text-[var(--gold-soft)]"
+          >
+            Estimate Cost
+            <ArrowUpRight className="h-3 w-3" />
+          </button>
+        </div>
 
-      {/* Tier 1: Brand, Primary Mode Switcher, Global Search & Actions */}
-      <div className="border-b border-[var(--border-subtle)]/80">
-        <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-6">
+        {/* Main Architectural Header Bar */}
+        <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+          {/* Brand Wordmark */}
+          <div className="flex items-center gap-7">
             <button
               type="button"
               onClick={() => navTo('home')}
-              className="flex items-center gap-2 text-left text-[var(--ink-espresso)]"
+              className="group flex flex-col items-start text-left"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-sm bg-[var(--ink-espresso)] text-[var(--bg-ivory)]">
-                <Compass className="h-4 w-4" strokeWidth={1.8} />
-              </span>
-              <span className="font-display text-xl font-semibold tracking-tight uppercase">
+              <span className="font-display text-2xl font-medium tracking-[0.14em] text-[var(--burgundy)] uppercase sm:text-[26px]">
                 {BRAND.name}
+              </span>
+              <span className="flex items-center gap-1.5 text-[9px] font-semibold tracking-[0.24em] text-[var(--gold-deep)] uppercase">
+                <span className="gold-dot h-1 w-1" />
+                Architecture &amp; Interiors
               </span>
             </button>
 
-            <div className="hidden items-center gap-5 text-xs font-medium md:flex">
+            {/* Primary Nav Links (Desktop) */}
+            <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary categories">
+              {/* Offerings Dropdown */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onMouseEnter={() => setOpenMenu('offerings')}
+                  onClick={() => setOpenMenu(openMenu === 'offerings' ? null : 'offerings')}
+                  className={`flex items-center gap-1 rounded-full px-3.5 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase transition ${
+                    currentRoute === 'offerings'
+                      ? 'bg-[var(--burgundy)] text-[var(--ivory)]'
+                      : 'text-[var(--charcoal)] hover:text-[var(--burgundy)]'
+                  }`}
+                >
+                  Offerings
+                  <ChevronDown className="h-3 w-3 opacity-70" />
+                </button>
+                {openMenu === 'offerings' && (
+                  <div className="absolute left-0 top-full mt-2 grid w-[520px] grid-cols-2 gap-4 rounded-2xl border border-[var(--line)] bg-[#faf7f2] p-5 shadow-[var(--shadow-soft)]">
+                    <div>
+                      <div className="ui-eyebrow mb-2.5 text-[var(--gold-deep)]">
+                        <span className="gold-dot" />
+                        Interiors
+                      </div>
+                      <div className="space-y-1">
+                        {(
+                          [
+                            { label: 'Full Home Interiors (Vesta)', sub: 'End-to-end 45-day execution', tab: 'full-home' },
+                            { label: 'Modular Interiors (Select)', sub: 'DuraBuild™ & AquaBloc™', tab: 'modular' },
+                            { label: 'Luxury Atelier (Vinciago)', sub: 'Bespoke veneers & natural stone', tab: 'luxury' },
+                            { label: 'Value Interiors (Bello)', sub: 'Smart homes starting ₹99,000', tab: 'value' },
+                            { label: 'Home Renovations', sub: 'Bare shell to finished home', tab: 'renovation' },
+                          ] as const
+                        ).map((item) => (
+                          <button
+                            key={item.tab}
+                            type="button"
+                            onClick={() => navTo('offerings', { offering: item.tab })}
+                            className="block w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-[var(--cream)]"
+                          >
+                            <div className="text-xs font-semibold text-[var(--charcoal)]">{item.label}</div>
+                            <div className="text-[11px] text-[var(--muted)]">{item.sub}</div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="border-l border-[var(--line-soft)] pl-4">
+                      <div className="ui-eyebrow mb-2.5 text-[var(--gold-deep)]">
+                        <span className="gold-dot" />
+                        Technical Guides
+                      </div>
+                      <div className="space-y-1">
+                        <button
+                          type="button"
+                          onClick={() => navTo('offerings', { offering: 'know-kitchen' })}
+                          className="block w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-[var(--cream)]"
+                        >
+                          <div className="text-xs font-semibold text-[var(--charcoal)]">Know your Kitchen</div>
+                          <div className="text-[11px] text-[var(--muted)]">11-zone anatomy &amp; layouts</div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navTo('offerings', { offering: 'know-wardrobe' })}
+                          className="block w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-[var(--cream)]"
+                        >
+                          <div className="text-xs font-semibold text-[var(--charcoal)]">Know your Wardrobe</div>
+                          <div className="text-[11px] text-[var(--muted)]">Shutters, channels &amp; trays</div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navTo('how-it-works')}
+                          className="block w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-[var(--cream)]"
+                        >
+                          <div className="text-xs font-semibold text-[var(--charcoal)]">Process &amp; Team</div>
+                          <div className="text-[11px] text-[var(--muted)]">5-step milestones &amp; order types</div>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <button
                 type="button"
-                onClick={() => navTo('home')}
-                className={`border-b-2 py-4 transition ${
-                  currentRoute === 'home'
-                    ? 'border-[var(--accent-terracotta)] font-semibold text-[var(--accent-terracotta)]'
-                    : 'border-transparent text-[var(--ink-espresso)] hover:text-[var(--accent-terracotta)]'
+                onClick={() => navTo('design-ideas')}
+                className={`whitespace-nowrap rounded-full px-3.5 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase transition ${
+                  currentRoute === 'design-ideas'
+                    ? 'bg-[var(--burgundy)] text-[var(--ivory)]'
+                    : 'text-[var(--charcoal)] hover:text-[var(--burgundy)]'
                 }`}
               >
-                Interiors
+                Design Ideas
               </button>
+
+              {/* Calculators Dropdown */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onMouseEnter={() => setOpenMenu('calculators')}
+                  onClick={() => setOpenMenu(openMenu === 'calculators' ? null : 'calculators')}
+                  className={`flex items-center gap-1 rounded-full px-3.5 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase transition ${
+                    currentRoute === 'calculators'
+                      ? 'bg-[var(--burgundy)] text-[var(--ivory)]'
+                      : 'text-[var(--charcoal)] hover:text-[var(--burgundy)]'
+                  }`}
+                >
+                  Calculators
+                  <ChevronDown className="h-3 w-3 opacity-70" />
+                </button>
+                {openMenu === 'calculators' && (
+                  <div className="absolute left-0 top-full mt-2 w-72 rounded-2xl border border-[var(--line)] bg-[#faf7f2] p-2.5 shadow-[var(--shadow-soft)]">
+                    {(
+                      [
+                        { mode: 'home', label: 'Full Home BOQ Wizard', desc: '4-step wizard + unlocked itemized BOQ' },
+                        { mode: 'kitchen', label: 'Kitchen Price Calculator', desc: 'Live A×B blueprint & layout wizard' },
+                        { mode: 'wardrobe', label: 'Wardrobe Price Calculator', desc: '6-step finish, core & accessories' },
+                      ] as const
+                    ).map((c) => (
+                      <button
+                        key={c.mode}
+                        type="button"
+                        onClick={() => navTo('calculators', { calcMode: c.mode })}
+                        className="block w-full rounded-lg px-3 py-2.5 text-left transition hover:bg-[var(--cream)]"
+                      >
+                        <div className="text-xs font-semibold text-[var(--charcoal)]">{c.label}</div>
+                        <div className="text-[11px] text-[var(--muted)]">{c.desc}</div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <button
                 type="button"
-                onClick={() => navTo('offerings', { offering: 'luxury' })}
-                className="py-4 text-[var(--ink-espresso)] hover:text-[var(--accent-terracotta)]"
+                onClick={() => navTo('portfolio')}
+                className={`rounded-full px-3.5 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase transition ${
+                  currentRoute === 'portfolio'
+                    ? 'bg-[var(--burgundy)] text-[var(--ivory)]'
+                    : 'text-[var(--charcoal)] hover:text-[var(--burgundy)]'
+                }`}
               >
-                Select Atelier
+                Portfolio
               </button>
+
               <button
                 type="button"
                 onClick={() => navTo('experience-centres')}
-                className={`py-4 transition ${
+                className={`rounded-full px-3.5 py-2 text-[11px] font-semibold tracking-[0.16em] uppercase transition ${
                   currentRoute === 'experience-centres'
-                    ? 'font-semibold text-[var(--accent-terracotta)]'
-                    : 'text-[var(--ink-espresso)] hover:text-[var(--accent-terracotta)]'
+                    ? 'bg-[var(--burgundy)] text-[var(--ivory)]'
+                    : 'text-[var(--charcoal)] hover:text-[var(--burgundy)]'
                 }`}
               >
-                Find a Store
+                Studios
               </button>
-              <button
-                type="button"
-                onClick={() => navTo('how-it-works')}
-                className={`py-4 transition ${
-                  currentRoute === 'how-it-works'
-                    ? 'font-semibold text-[var(--accent-terracotta)]'
-                    : 'text-[var(--accent-crimson-hover)] hover:underline'
-                }`}
-              >
-                Hire a Designer
-              </button>
-            </div>
+            </nav>
           </div>
 
-          {/* Search Combobox */}
-          <div className="relative hidden max-w-sm flex-1 lg:block">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-stone)]" />
+          {/* Search Combobox (Desktop) */}
+          <div className="relative hidden max-w-xs flex-1 lg:block">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]" />
             <input
               type="text"
               value={searchQuery}
               onFocus={() => setSearchFocused(true)}
               onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search kitchens, wardrobes, 3 BHK homes..."
-              className="w-full rounded-md border border-[var(--border-subtle)] bg-white py-1.5 pl-8 pr-3 text-xs text-[var(--ink-espresso)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink-espresso)] focus:outline-none"
+              placeholder="Search kitchens, villas, 3 BHK..."
+              className="w-full rounded-full border border-[var(--line)] bg-white/75 py-1.5 pl-9 pr-4 text-xs text-[var(--charcoal)] placeholder:text-[var(--muted)] focus:border-[var(--burgundy)] focus:bg-white focus:outline-none"
             />
             {searchFocused && searchResults.length > 0 && (
-              <div className="absolute left-0 right-0 top-full mt-1 rounded-lg border border-[var(--border-travertine)] bg-white p-1.5 shadow-xl">
+              <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl border border-[var(--line)] bg-[#faf7f2] p-2 shadow-[var(--shadow-soft)]">
                 {searchResults.map((res) => (
                   <button
                     key={res.label}
                     type="button"
                     onMouseDown={() => navTo(res.route)}
-                    className="flex w-full items-center justify-between rounded px-2.5 py-2 text-left text-xs hover:bg-[var(--bg-ivory)]"
+                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs hover:bg-[var(--cream)]"
                   >
-                    <span className="truncate font-medium text-[var(--ink-espresso)]">{res.label}</span>
-                    <span className="ml-2 shrink-0 rounded bg-[var(--bg-linen)] px-1.5 py-0.5 text-[10px] text-[var(--ink-stone)]">
+                    <span className="truncate font-medium text-[var(--charcoal)]">{res.label}</span>
+                    <span className="ml-2 shrink-0 rounded-full bg-[var(--burgundy)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--burgundy)]">
                       {res.tag}
                     </span>
                   </button>
@@ -179,24 +313,26 @@ export function Navbar({
           </div>
 
           {/* Right Utility Actions */}
-          <div className="flex items-center gap-2.5">
-            <a
-              href={`tel:${BRAND.phone}`}
-              className="hidden items-center gap-1.5 text-xs font-medium text-[var(--ink-stone)] hover:text-[var(--ink-espresso)] xl:inline-flex"
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenCities}
+              className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--line)] bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-[var(--charcoal)] transition hover:border-[var(--burgundy)] sm:inline-flex"
             >
-              <Phone className="h-3.5 w-3.5 text-[var(--accent-terracotta)]" />
-              <span className="tabular-nums">{BRAND.phone}</span>
-            </a>
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--burgundy)]" />
+              <span>{selectedCity}</span>
+              <span className="text-[10px] text-[var(--gold-deep)]">· 136</span>
+            </button>
 
             <button
               type="button"
               onClick={onOpenBoard}
-              className="flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-white px-2.5 py-1.5 text-xs font-medium text-[var(--ink-espresso)] hover:border-[var(--ink-stone)]"
+              className="flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/75 px-3 py-1.5 text-[11px] font-semibold text-[var(--charcoal)] transition hover:border-[var(--burgundy)]"
               aria-label="Open saved design board"
             >
-              <Bookmark className="h-3.5 w-3.5 text-[var(--accent-terracotta)]" />
-              <span className="hidden sm:inline">Board</span>
-              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--ink-espresso)] px-1 text-[10px] font-semibold text-white tabular-nums">
+              <Bookmark className="h-3.5 w-3.5 text-[var(--gold-deep)]" />
+              <span className="hidden md:inline">Board</span>
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--burgundy)] px-1 text-[10px] font-bold text-[var(--ivory)] tabular-nums">
                 {savedCount}
               </span>
             </button>
@@ -204,293 +340,132 @@ export function Navbar({
             <button
               type="button"
               onClick={() => onOpenQuote('Header Consultation CTA')}
-              className="hidden rounded-sm bg-[var(--ink-espresso)] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#3f3731] sm:inline-flex"
+              className="btn-pill btn-burgundy hidden px-4 py-2.5 sm:inline-flex"
             >
-              Book Free Consultation
+              Book Consultation
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
 
+            {/* Calvera Editorial Menu Trigger */}
             <button
               type="button"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="rounded-md border border-[var(--border-subtle)] p-1.5 text-[var(--ink-espresso)] lg:hidden"
-              aria-label="Toggle mobile menu"
+              onClick={() => setOverlayOpen(true)}
+              aria-label="Open architectural menu"
+              className="flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--burgundy)] px-3.5 py-2 text-[10px] font-bold tracking-[0.18em] text-[var(--ivory)] uppercase transition hover:border-[var(--gold)] hover:bg-[var(--wine)] hover:text-[var(--gold)]"
             >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <Menu className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Menu</span>
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Tier 2: Mega-Menus Navigation Row (Desktop) */}
-      <div className="hidden bg-white/75 lg:block">
-        <div className="mx-auto flex h-11 max-w-[1360px] items-center justify-between px-4 sm:px-6 lg:px-8">
-          <nav className="flex items-center gap-1" aria-label="Primary categories">
-            {/* Offerings Mega Menu */}
-            <div className="relative">
-              <button
-                type="button"
-                onMouseEnter={() => setOpenMenu('offerings')}
-                onClick={() => setOpenMenu(openMenu === 'offerings' ? null : 'offerings')}
-                className={`flex items-center gap-1 rounded px-3 py-1.5 text-xs font-medium transition hover:bg-[var(--bg-linen)] ${
-                  currentRoute === 'offerings' ? 'font-semibold text-[var(--accent-terracotta)]' : 'text-[var(--ink-espresso)]'
-                }`}
-              >
-                Offerings
-                <ChevronDown className="h-3.5 w-3.5 text-[var(--ink-stone)]" />
-              </button>
-              {openMenu === 'offerings' && (
-                <div className="absolute left-0 top-full mt-0.5 grid w-[520px] grid-cols-2 gap-4 rounded-lg border border-[var(--border-travertine)] bg-white p-5 shadow-2xl">
-                  <div>
-                    <div className="ui-eyebrow mb-2 text-[var(--accent-terracotta)]">Interiors</div>
-                    <div className="space-y-1">
-                      {(
-                        [
-                          { label: 'Full Home Interiors (Vesta)', sub: 'End-to-end 45-day execution', tab: 'full-home' },
-                          { label: 'Modular Interiors (Select)', sub: 'DuraBuild™ & AquaBloc™', tab: 'modular' },
-                          { label: 'Luxury Interiors (Vinciago)', sub: 'Bespoke veneers & stone', tab: 'luxury' },
-                          { label: 'Value Interiors (Bello)', sub: 'Smart homes starting ₹99,000', tab: 'value' },
-                          { label: 'Home Renovations', sub: 'Bare shell to finished home', tab: 'renovation' },
-                        ] as const
-                      ).map((item) => (
-                        <button
-                          key={item.tab}
-                          type="button"
-                          onClick={() => navTo('offerings', { offering: item.tab })}
-                          className="block w-full rounded px-2.5 py-2 text-left hover:bg-[var(--bg-ivory)]"
-                        >
-                          <div className="text-xs font-semibold text-[var(--ink-espresso)]">{item.label}</div>
-                          <div className="text-[11px] text-[var(--ink-stone)]">{item.sub}</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="border-l border-[var(--border-subtle)] pl-4">
-                    <div className="ui-eyebrow mb-2 text-[var(--accent-terracotta)]">Interior Guides</div>
-                    <div className="space-y-1">
-                      <button
-                        type="button"
-                        onClick={() => navTo('offerings', { offering: 'know-kitchen' })}
-                        className="block w-full rounded px-2.5 py-2 text-left hover:bg-[var(--bg-ivory)]"
-                      >
-                        <div className="text-xs font-semibold text-[var(--ink-espresso)]">Know your Kitchen</div>
-                        <div className="text-[11px] text-[var(--ink-stone)]">11-zone anatomy & layouts</div>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => navTo('offerings', { offering: 'know-wardrobe' })}
-                        className="block w-full rounded px-2.5 py-2 text-left hover:bg-[var(--bg-ivory)]"
-                      >
-                        <div className="text-xs font-semibold text-[var(--ink-espresso)]">Know your Wardrobe</div>
-                        <div className="text-[11px] text-[var(--ink-stone)]">Shutters, channels & accessories</div>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => navTo('how-it-works')}
-                        className="block w-full rounded px-2.5 py-2 text-left hover:bg-[var(--bg-ivory)]"
-                      >
-                        <div className="text-xs font-semibold text-[var(--ink-espresso)]">How it works</div>
-                        <div className="text-[11px] text-[var(--ink-stone)]">5-step milestones & order types</div>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={onOpenCities}
-              className="flex items-center gap-1 rounded px-3 py-1.5 text-xs font-medium text-[var(--ink-espresso)] hover:bg-[var(--bg-linen)]"
-            >
-              <MapPin className="h-3.5 w-3.5 text-[var(--accent-terracotta)]" />
-              <span>Cities: {selectedCity}</span>
-              <span className="rounded bg-[var(--bg-linen)] px-1.5 py-0.5 text-[10px] text-[var(--ink-stone)]">
-                136
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navTo('design-ideas')}
-              className={`rounded px-3 py-1.5 text-xs font-medium transition hover:bg-[var(--bg-linen)] ${
-                currentRoute === 'design-ideas' ? 'font-semibold text-[var(--accent-terracotta)]' : 'text-[var(--ink-espresso)]'
-              }`}
-            >
-              Design Ideas
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navTo('magazine')}
-              className={`rounded px-3 py-1.5 text-xs font-medium transition hover:bg-[var(--bg-linen)] ${
-                currentRoute === 'magazine' ? 'font-semibold text-[var(--accent-terracotta)]' : 'text-[var(--ink-espresso)]'
-              }`}
-            >
-              Magazine
-            </button>
-
-            {/* Price Calculators Mega Menu */}
-            <div className="relative">
-              <button
-                type="button"
-                onMouseEnter={() => setOpenMenu('calculators')}
-                onClick={() => setOpenMenu(openMenu === 'calculators' ? null : 'calculators')}
-                className={`flex items-center gap-1 rounded px-3 py-1.5 text-xs font-medium transition hover:bg-[var(--bg-linen)] ${
-                  currentRoute === 'calculators' ? 'font-semibold text-[var(--accent-terracotta)]' : 'text-[var(--ink-espresso)]'
-                }`}
-              >
-                Price Calculators
-                <ChevronDown className="h-3.5 w-3.5 text-[var(--ink-stone)]" />
-              </button>
-              {openMenu === 'calculators' && (
-                <div className="absolute left-0 top-full mt-0.5 w-72 rounded-lg border border-[var(--border-travertine)] bg-white p-2 shadow-2xl">
-                  {(
-                    [
-                      { mode: 'home', label: 'Full Home Price Calculator', desc: '4-step wizard + instant itemized BOQ' },
-                      { mode: 'kitchen', label: 'Kitchen Price Calculator', desc: 'Live A×B blueprint & layout wizard' },
-                      { mode: 'wardrobe', label: 'Wardrobe Price Calculator', desc: '6-step finish, core & add-ons wizard' },
-                    ] as const
-                  ).map((c) => (
-                    <button
-                      key={c.mode}
-                      type="button"
-                      onClick={() => navTo('calculators', { calcMode: c.mode })}
-                      className="block w-full rounded px-3 py-2 text-left hover:bg-[var(--bg-ivory)]"
-                    >
-                      <div className="text-xs font-semibold text-[var(--ink-espresso)]">{c.label}</div>
-                      <div className="text-[11px] text-[var(--ink-stone)]">{c.desc}</div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => navTo('portfolio')}
-              className={`rounded px-3 py-1.5 text-xs font-medium transition hover:bg-[var(--bg-linen)] ${
-                currentRoute === 'portfolio' ? 'font-semibold text-[var(--accent-terracotta)]' : 'text-[var(--ink-espresso)]'
-              }`}
-            >
-              Portfolio
-            </button>
-
-            <div className="relative">
-              <button
-                type="button"
-                onMouseEnter={() => setOpenMenu('more')}
-                onClick={() => setOpenMenu(openMenu === 'more' ? null : 'more')}
-                className="flex items-center gap-1 rounded px-3 py-1.5 text-xs font-medium text-[var(--ink-espresso)] hover:bg-[var(--bg-linen)]"
-              >
-                More
-                <ChevronDown className="h-3.5 w-3.5 text-[var(--ink-stone)]" />
-              </button>
-              {openMenu === 'more' && (
-                <div className="absolute left-0 top-full mt-0.5 w-60 rounded-lg border border-[var(--border-travertine)] bg-white p-2 shadow-2xl">
-                  <button
-                    type="button"
-                    onClick={() => navTo('how-it-works')}
-                    className="block w-full rounded px-3 py-2 text-left text-xs font-medium text-[var(--ink-espresso)] hover:bg-[var(--bg-ivory)]"
-                  >
-                    How It Works & Milestones
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navTo('experience-centres')}
-                    className="block w-full rounded px-3 py-2 text-left text-xs font-medium text-[var(--ink-espresso)] hover:bg-[var(--bg-ivory)]"
-                  >
-                    Experience Centres (28 Studios)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenQuote('Refer a Friend Program (Earn 3%)')}
-                    className="block w-full rounded px-3 py-2 text-left text-xs font-medium text-[var(--ink-espresso)] hover:bg-[var(--bg-ivory)]"
-                  >
-                    Refer a Friend (Earn 3%)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenQuote('Franchise / Channel Partner Inquiry')}
-                    className="block w-full rounded px-3 py-2 text-left text-xs font-medium text-[var(--ink-espresso)] hover:bg-[var(--bg-ivory)]"
-                  >
-                    Become a Partner
-                  </button>
-                </div>
-              )}
-            </div>
-          </nav>
-
-          {/* Right Advanced Studio Shortcut */}
-          <button
-            type="button"
-            onClick={() => {
-              if (currentRoute !== 'home') {
-                navTo('home');
-                setTimeout(() => document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' }), 120);
-              } else {
-                document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
-              }
+      {/* Calvera-Style Full-Screen Wine & Gold Architectural Menu Overlay */}
+      <AnimatePresence>
+        {overlayOpen && (
+          <motion.div
+            initial={{ opacity: 0, clipPath: 'inset(0% 0% 100% 0%)' }}
+            animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
+            exit={{ opacity: 0, clipPath: 'inset(0% 0% 100% 0%)' }}
+            transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+            className="overscroll-contain fixed inset-0 z-50 flex flex-col overflow-y-auto text-[var(--ivory)]"
+            style={{
+              background:
+                'radial-gradient(circle at 82% 8%, rgba(198,164,106,0.16), transparent 38%), radial-gradient(circle at 12% 92%, rgba(72,21,34,0.9), transparent 46%), #301019',
             }}
-            className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-terracotta)] hover:text-[var(--ink-espresso)]"
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>3D Material & Floorplan Studio</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="border-t border-[var(--border-subtle)] bg-white px-4 py-4 lg:hidden">
-          <div className="flex flex-col gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenCities();
-              }}
-              className="flex items-center justify-between rounded-md bg-[var(--bg-ivory)] px-3 py-2.5 text-xs font-semibold"
-            >
-              <span className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-[var(--accent-terracotta)]" />
-                City: {selectedCity}
+            <div className="mx-auto flex h-20 w-full max-w-[1360px] flex-none items-center justify-between px-4 sm:px-6 lg:px-10">
+              <span className="font-display text-2xl tracking-[0.14em] text-[var(--gold)] uppercase">
+                {BRAND.name}
               </span>
-              <span className="text-[var(--ink-stone)]">136 cities</span>
-            </button>
-            {(
-              [
-                { label: 'Home', route: 'home' },
-                { label: 'Offerings & Kitchen/Wardrobe Guides', route: 'offerings' },
-                { label: 'Design Ideas Gallery', route: 'design-ideas' },
-                { label: 'Guided Price Calculators', route: 'calculators' },
-                { label: 'Delivered Portfolio', route: 'portfolio' },
-                { label: 'Experience Centres', route: 'experience-centres' },
-                { label: 'How It Works & Hire a Designer', route: 'how-it-works' },
-                { label: 'Magazine', route: 'magazine' },
-              ] as const
-            ).map((item) => (
               <button
-                key={item.route}
                 type="button"
-                onClick={() => navTo(item.route)}
-                className="rounded-md px-3 py-2 text-left text-xs font-medium text-[var(--ink-espresso)] hover:bg-[var(--bg-ivory)]"
+                onClick={() => setOverlayOpen(false)}
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 text-[11px] font-semibold tracking-[0.18em] text-[var(--ivory)] uppercase transition-colors hover:border-[var(--gold)] hover:bg-[var(--gold)] hover:text-[var(--wine)]"
               >
-                {item.label}
+                <span>Close</span>
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenQuote('Mobile Consultation Request');
-              }}
-              className="mt-2 w-full rounded-sm bg-[var(--ink-espresso)] py-2.5 text-xs font-semibold text-white"
-            >
-              Book Free Consultation
-            </button>
-          </div>
-        </div>
-      )}
-    </header>
+            </div>
+
+            <div className="mx-auto grid w-full max-w-[1360px] flex-1 grid-cols-1 items-end gap-10 px-4 pb-12 pt-4 sm:px-6 lg:grid-cols-12 lg:px-10">
+              <nav className="flex flex-col lg:col-span-7" aria-label="Full architectural navigation">
+                {FULL_MENU_ROUTES.map((item, idx) => {
+                  const isActive = currentRoute === item.route;
+                  return (
+                    <motion.button
+                      key={item.num}
+                      type="button"
+                      initial={{ opacity: 0, x: -16 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.12 + idx * 0.035, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      onClick={() =>
+                        navTo(item.route, {
+                          offering: item.offering,
+                          calcMode: item.calcMode,
+                        })
+                      }
+                      className={`group flex items-baseline gap-4 border-b border-white/10 py-2.5 text-left transition-[color,padding] duration-300 hover:pl-3 ${
+                        isActive ? 'text-[var(--gold)]' : 'text-[var(--ivory)] hover:text-[var(--gold)]'
+                      }`}
+                    >
+                      <span className="text-[11px] font-semibold tracking-[0.2em] text-[var(--gold)] opacity-85 tabular-nums">
+                        {item.num}
+                      </span>
+                      <span className="font-display text-3xl font-normal sm:text-5xl">
+                        {item.label}
+                      </span>
+                      <ArrowUpRight className="ml-auto h-5 w-5 opacity-40 transition-[transform,opacity] duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:opacity-100" />
+                    </motion.button>
+                  );
+                })}
+              </nav>
+
+              <div className="space-y-6 pb-2 lg:col-span-5">
+                <div>
+                  <div className="ui-eyebrow text-[var(--gold)]">
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    Selected Studio Location
+                  </div>
+                  <p className="mt-2 text-sm text-[var(--ivory)]/80">
+                    Serving {selectedCity} &amp; 136 cities across India · 28 flagship Experience
+                    Centres open Tue–Sun.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOverlayOpen(false);
+                      onOpenCities();
+                    }}
+                    className="mt-3 inline-flex items-center gap-1.5 border-b border-[var(--gold)] pb-1 text-[11px] font-semibold tracking-[0.16em] text-[var(--gold)] uppercase hover:text-white"
+                  >
+                    Switch City ({selectedCity})
+                  </button>
+                </div>
+
+                <div className="border-t border-white/15 pt-5">
+                  <div className="ui-eyebrow text-[var(--gold)]">Private Consultation</div>
+                  <p className="mt-2 text-sm text-[var(--ivory)]/80">
+                    Begin with a complimentary 3D spatial plan and transparent itemized BOQ from a
+                    Principal Architect.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOverlayOpen(false);
+                      onOpenQuote('Editorial Menu Overlay Consultation');
+                    }}
+                    className="btn-pill btn-gold mt-4 px-6 py-3"
+                  >
+                    Schedule Free Session
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

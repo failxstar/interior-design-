@@ -112,9 +112,9 @@ export function DesignIdeasPage({
         )}
 
         {/* Inline Promo Banner */}
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-xl bg-[#2e2824] p-6 text-white sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[var(--gold)]/30 bg-[var(--burgundy)] p-6 text-white sm:flex-row sm:items-center">
           <div>
-            <div className="text-xs font-semibold text-[#e6a488]">
+            <div className="text-xs font-semibold text-[var(--gold)]">
               Modular Kitchens starting at ₹1.65 Lakh* · Zero-Cost EMI Options
             </div>
             <div className="font-display mt-1 text-2xl">
@@ -158,7 +158,7 @@ export function DesignIdeasPage({
                     {isSaved ? <Check className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
                     <span>{isSaved ? 'Saved' : 'Save'}</span>
                   </button>
-                  <span className="absolute bottom-3 left-3 rounded bg-[#2e2824]/88 px-2.5 py-1 text-[11px] font-medium text-white">
+                  <span className="absolute bottom-3 left-3 rounded-full bg-[var(--wine)]/88 px-2.5 py-1 text-[11px] font-medium text-[var(--gold)]">
                     {idea.room} · {idea.sizeSqFt}
                   </span>
                 </div>
@@ -207,17 +207,17 @@ export function DesignIdeasPage({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
           <div className="grid max-h-[90vh] w-full max-w-5xl grid-cols-1 overflow-hidden rounded-xl border border-[var(--border-travertine)] bg-white shadow-2xl lg:grid-cols-12">
             {/* Left Image + Prev/Next */}
-            <div className="relative flex flex-col justify-between bg-[#1c1815] lg:col-span-7">
+            <div className="relative flex flex-col justify-between bg-[var(--wine)] lg:col-span-7">
               <img
                 src={detailIdea.image}
                 alt={detailIdea.title}
                 className="h-72 w-full object-cover lg:h-[480px]"
               />
-              <div className="flex items-center justify-between border-t border-white/10 bg-[#241f1b] px-5 py-3 text-xs text-white">
+              <div className="flex items-center justify-between border-t border-white/10 bg-[var(--burgundy)] px-5 py-3 text-xs text-white">
                 <button
                   type="button"
                   onClick={() => setDetailIdx((detailIdx - 1 + filtered.length) % filtered.length)}
-                  className="inline-flex items-center gap-1.5 hover:text-[#e6a488]"
+                  className="inline-flex items-center gap-1.5 hover:text-[var(--gold)]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                   Previous Project
@@ -228,7 +228,7 @@ export function DesignIdeasPage({
                 <button
                   type="button"
                   onClick={() => setDetailIdx((detailIdx + 1) % filtered.length)}
-                  className="inline-flex items-center gap-1.5 hover:text-[#e6a488]"
+                  className="inline-flex items-center gap-1.5 hover:text-[var(--gold)]"
                 >
                   Next Project
                   <ChevronRight className="h-4 w-4" />

@@ -39,7 +39,7 @@ export function CitiesModal({ open, selectedCity, onSelectCity, onClose }: Citie
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[var(--border-travertine)] bg-[var(--bg-ivory)] shadow-2xl">
+      <div className="overscroll-contain flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[var(--border-travertine)] bg-[var(--bg-ivory)] shadow-2xl">
         <div className="flex items-center justify-between border-b border-[var(--border-travertine)] bg-white px-6 py-4">
           <div>
             <h3 className="font-display text-2xl font-semibold text-[var(--ink-espresso)]">
@@ -179,7 +179,7 @@ export function DesignBoardDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-sm">
-      <div className="flex h-full w-full max-w-md flex-col bg-[var(--bg-ivory)] shadow-2xl">
+      <div className="overscroll-contain flex h-full w-full max-w-md flex-col bg-[var(--bg-ivory)] shadow-2xl">
         <div className="flex items-center justify-between border-b border-[var(--border-travertine)] bg-white px-6 py-4">
           <div>
             <h3 className="font-display text-2xl font-semibold text-[var(--ink-espresso)]">
@@ -335,7 +335,7 @@ export function QuoteModal({ open, selectedCity, contextNote, onClose }: QuoteMo
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg overflow-hidden rounded-xl border border-[var(--border-travertine)] bg-[var(--bg-ivory)] shadow-2xl">
+      <div className="overscroll-contain w-full max-w-lg overflow-hidden rounded-xl border border-[var(--border-travertine)] bg-[var(--bg-ivory)] shadow-2xl">
         <div className="flex items-center justify-between border-b border-[var(--border-travertine)] bg-white px-6 py-4">
           <div>
             <h3 className="font-display text-2xl font-semibold text-[var(--ink-espresso)]">

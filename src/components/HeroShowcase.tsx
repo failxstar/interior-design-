@@ -1,7 +1,14 @@
-import { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, ShieldCheck, Clock, Award, Sparkles } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ChevronLeft, ChevronRight, ArrowUpRight, Sparkles } from 'lucide-react';
 import { BRAND } from '../data/brand';
 import { BhkSize, CalculatorMode, formatINR } from '../data/estimator';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const EASE_CALVERA = [0.22, 1, 0.36, 1] as const;
 
 interface HeroShowcaseProps {
   selectedCity: string;
@@ -12,35 +19,41 @@ interface HeroShowcaseProps {
 const HERO_SLIDES = [
   {
     id: 'interiors',
+    num: '01',
     eyebrow: 'Turnkey Architectural Interiors',
-    headline: 'Home to beautiful, precision-built interiors',
+    headlineLead: 'Spaces that hold their',
+    headlineEm: 'light & craft',
     subcopy:
-      'From photorealistic 3D modeling to factory-sealed modular kitchens and wardrobes — designed, engineered, and handed over in 45 days.',
+      'From photorealistic 3D spatial modeling to factory-sealed modular joinery — designed, engineered, and handed over in 45 days.',
     image: '/images/hero-living.jpg',
-    primaryLabel: 'Book Free 3D Design Session',
-    secondaryLabel: 'Launch Material Studio',
+    primaryLabel: 'Book Free 3D Session',
+    secondaryLabel: 'Enter Material Studio',
     secondaryTarget: 'studio',
   },
   {
     id: 'cost',
+    num: '02',
     eyebrow: 'Transparent Itemized Costing',
-    headline: 'Know the exact cost of your home before you commit',
+    headlineLead: 'Know the exact cost of your',
+    headlineEm: 'home interiors',
     subcopy:
-      'Generate a room-by-room Bill of Quantities with Essential, Signature, and Select Luxe material tiers — zero contractor surprises.',
+      'Generate an unlocked, room-by-room Bill of Quantities across Essential, Signature, and Select Luxe finishes with zero escalations.',
     image: '/images/kitchen-studio.jpg',
-    primaryLabel: 'Calculate Your Interior Cost',
+    primaryLabel: 'Calculate Your Cost',
     secondaryLabel: 'Explore Design Ideas',
     secondaryTarget: 'gallery',
   },
   {
     id: 'warranty',
+    num: '03',
     eyebrow: 'Engineered for Decades',
-    headline: "Introducing India's first Lifetime* structural warranty",
+    headlineLead: "India's first lifetime",
+    headlineEm: 'structural warranty',
     subcopy:
-      'Powered by DuraBuild™ CNC carcasses, AquaBloc™ 4-side moisture sealing, and AntiBubble™ vacuum lamination across 136 cities.',
+      'Powered by DuraBuild™ CNC carcasses, AquaBloc™ 4-side PUR moisture sealing, and AntiBubble™ vacuum lamination across 136 cities.',
     image: '/images/bedroom-wardrobe.jpg',
-    primaryLabel: 'Explore Engineering Tech',
-    secondaryLabel: 'View Real Home Tours',
+    primaryLabel: 'Explore Engineering',
+    secondaryLabel: 'Delivered Homes',
     secondaryTarget: 'portfolio',
   },
 ];
@@ -57,6 +70,8 @@ export function HeroShowcase({ selectedCity, onOpenQuote, onQuickEstimate }: Her
   const [slideIdx, setSlideIdx] = useState(0);
   const [quickBhk, setQuickBhk] = useState<BhkSize>('3 BHK');
   const [quickScope, setQuickScope] = useState<CalculatorMode>('home');
+  const heroRef = useRef<HTMLElement>(null);
+  const mediaLayerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -65,113 +80,204 @@ export function HeroShowcase({ selectedCity, onOpenQuote, onQuickEstimate }: Her
     return () => clearInterval(timer);
   }, []);
 
+  // GSAP ScrollTrigger subtle depth parallax on hero backdrop
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const heroEl = heroRef.current;
+    const mediaEl = mediaLayerRef.current;
+    if (!heroEl || !mediaEl) return;
+
+    const ctx = gsap.context(() => {
+      gsap.to(mediaEl, {
+        yPercent: 10,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroEl,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.4,
+        },
+      });
+    }, heroEl);
+
+    return () => ctx.revert();
+  }, []);
+
   const slide = HERO_SLIDES[slideIdx];
   const [minEst, maxEst] = QUICK_RATES[quickBhk];
 
   return (
-    <section id="top" className="relative border-b border-[var(--border-travertine)] bg-[var(--surface-dark)]">
-      {/* Panoramic Background Image */}
-      <div className="relative min-h-[520px] w-full overflow-hidden lg:min-h-[660px]">
-        {HERO_SLIDES.map((item, idx) => (
-          <img
-            key={item.id}
-            src={item.image}
-            alt={item.headline}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-              idx === slideIdx ? 'opacity-100' : 'pointer-events-none opacity-0'
-            }`}
-          />
-        ))}
-        {/* Refined dark gradient scrim for crisp legibility */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#171411]/90 via-[#171411]/62 to-[#171411]/25" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#171411]/85 via-transparent to-transparent" />
+    <section ref={heroRef} id="top" className="relative bg-[var(--wine)]">
+      <div className="relative min-h-[540px] w-full overflow-hidden lg:min-h-[670px]">
+        <div ref={mediaLayerRef} className="absolute -inset-y-8 inset-x-0 will-change-transform">
+          {HERO_SLIDES.map((item, idx) => (
+            <img
+              key={item.id}
+              src={item.image}
+              alt={`${item.headlineLead} ${item.headlineEm}`}
+              fetchPriority={idx === 0 ? 'high' : 'auto'}
+              className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-1000 ease-out ${
+                idx === slideIdx ? 'scale-100 opacity-100' : 'pointer-events-none scale-105 opacity-0'
+              }`}
+            />
+          ))}
+        </div>
 
-        <div className="relative z-10 mx-auto flex min-h-[520px] max-w-[1360px] flex-col justify-between px-4 pb-8 pt-10 sm:px-6 lg:min-h-[660px] lg:px-8 lg:pb-24 lg:pt-16">
-          {/* Editorial Headline Block */}
-          <div className="max-w-2xl">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-medium text-[#f3ece2] backdrop-blur-sm">
-              <Sparkles className="h-3.5 w-3.5 text-[#e6a488]" />
-              <span>{slide.eyebrow} · {selectedCity}</span>
+        {/* Monumental Burgundy-Wine Gradient Scrim */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(100deg, rgba(48,16,25,0.92) 0%, rgba(72,21,34,0.68) 48%, rgba(18,6,10,0.34) 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: 'linear-gradient(to top, rgba(48,16,25,0.88) 0%, transparent 45%)',
+          }}
+        />
+
+        {/* Delicate Architectural Frame */}
+        <div className="pointer-events-none absolute inset-4 hidden rounded-xl border border-[var(--gold)]/20 lg:block" />
+
+        <div className="relative z-10 mx-auto flex min-h-[540px] max-w-[1360px] flex-col justify-between px-4 pb-8 pt-6 sm:px-6 lg:min-h-[670px] lg:px-10 lg:pb-24 lg:pt-12">
+          {/* Top Bar: Slide Controls Aligned Cleanly Without Overlap */}
+          <div className="mb-5 flex min-w-0 items-center justify-between gap-2.5">
+            <div className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-[var(--gold)]/35 bg-[var(--wine)]/75 px-3 py-1.5 text-[10px] font-semibold tracking-[0.14em] text-[var(--gold)] uppercase backdrop-blur-md">
+              <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {slide.num} · {slide.eyebrow} · {selectedCity}
+              </span>
             </div>
 
-            <h1 className="font-display text-4xl font-medium leading-[1.06] text-white sm:text-5xl lg:text-[64px]">
-              {slide.headline}
-            </h1>
-
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#e3dcd2] sm:text-lg">
-              {slide.subcopy}
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <div className="flex shrink-0 items-center gap-1.5">
+              <div className="mr-1 hidden items-center gap-1.5 sm:flex">
+                {HERO_SLIDES.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-label={`Show slide ${idx + 1}`}
+                    onClick={() => setSlideIdx(idx)}
+                    className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
+                      idx === slideIdx ? 'w-7 bg-[var(--gold)]' : 'w-2 bg-white/35 hover:bg-white/70'
+                    }`}
+                  />
+                ))}
+              </div>
               <button
                 type="button"
-                onClick={() => {
-                  if (slide.id === 'cost') {
-                    onQuickEstimate(quickBhk, 'home');
-                  } else if (slide.id === 'warranty') {
-                    document.getElementById('engineering')?.scrollIntoView({ behavior: 'smooth' });
-                  } else {
-                    onOpenQuote(slide.headline);
-                  }
-                }}
-                className="rounded-md bg-[var(--accent-crimson)] px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:bg-[var(--accent-crimson-hover)]"
+                aria-label="Previous slide"
+                onClick={() => setSlideIdx((slideIdx - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-[var(--wine)]/70 text-[var(--ivory)] backdrop-blur-sm transition-[border-color,color] hover:border-[var(--gold)] hover:text-[var(--gold)]"
               >
-                {slide.primaryLabel}
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
-
               <button
                 type="button"
-                onClick={() =>
-                  document.getElementById(slide.secondaryTarget)?.scrollIntoView({ behavior: 'smooth' })
-                }
-                className="rounded-md border border-white/30 bg-white/10 px-5 py-3.5 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
+                aria-label="Next slide"
+                onClick={() => setSlideIdx((slideIdx + 1) % HERO_SLIDES.length)}
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-[var(--wine)]/70 text-[var(--ivory)] backdrop-blur-sm transition-[border-color,color] hover:border-[var(--gold)] hover:text-[var(--gold)]"
               >
-                {slide.secondaryLabel}
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          {/* Bottom Bar: Trust Metrics + Floating Quick Estimator */}
+          {/* Animated Slide Display Block */}
+          <div className="max-w-3xl">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={slide.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.55, ease: EASE_CALVERA }}
+              >
+                <h1 className="statement statement-light text-4xl text-[var(--ivory)] sm:text-6xl lg:text-[72px]">
+                  {slide.headlineLead} <em>{slide.headlineEm}</em>
+                </h1>
+
+                <p className="mt-5 max-w-xl text-sm leading-relaxed text-[var(--ivory)]/80 sm:text-base">
+                  {slide.subcopy}
+                </p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (slide.id === 'cost') {
+                        onQuickEstimate(quickBhk, 'home');
+                      } else if (slide.id === 'warranty') {
+                        document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' });
+                      } else {
+                        onOpenQuote(`${slide.headlineLead} ${slide.headlineEm}`);
+                      }
+                    }}
+                    className="btn-pill btn-gold px-6 py-3.5"
+                  >
+                    {slide.primaryLabel}
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document.getElementById(slide.secondaryTarget)?.scrollIntoView({ behavior: 'smooth' })
+                    }
+                    className="btn-pill btn-outline-light px-5 py-3.5"
+                  >
+                    {slide.secondaryLabel}
+                  </button>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Bottom Row: Architectural Credentials + Frosted Wine Quick Estimator */}
           <div className="mt-8 grid grid-cols-1 items-end gap-5 lg:mt-10 lg:grid-cols-12">
-            {/* Trust Strip (hidden on small mobile because Trust USP strip sits right below hero) */}
-            <div className="hidden flex-wrap items-center gap-6 text-white/90 sm:flex lg:col-span-5">
-              <div className="flex items-center gap-2.5">
-                <Clock className="h-5 w-5 text-[#e6a488]" />
-                <div>
-                  <div className="text-sm font-semibold tabular-nums">{BRAND.deliveryDays}-Day Move-In</div>
-                  <div className="text-xs text-white/70">Guaranteed timeline</div>
+            <div className="hidden items-center gap-7 text-[var(--ivory)]/85 sm:flex lg:col-span-5">
+              <div className="border-l border-[var(--gold)]/40 pl-3.5">
+                <div className="font-display text-2xl text-[var(--gold)] tabular-nums">
+                  {BRAND.deliveryDays} Days
+                </div>
+                <div className="text-[10px] font-semibold tracking-[0.18em] uppercase opacity-75">
+                  Move-in Guarantee
                 </div>
               </div>
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="h-5 w-5 text-[#e6a488]" />
-                <div>
-                  <div className="text-sm font-semibold">{BRAND.warrantyYears} Warranty</div>
-                  <div className="text-xs text-white/70">DuraBuild structural cover</div>
+              <div className="border-l border-[var(--gold)]/40 pl-3.5">
+                <div className="font-display text-2xl text-[var(--gold)]">
+                  {BRAND.warrantyYears}
+                </div>
+                <div className="text-[10px] font-semibold tracking-[0.18em] uppercase opacity-75">
+                  Structural Cover
                 </div>
               </div>
-              <div className="flex items-center gap-2.5">
-                <Award className="h-5 w-5 text-[#e6a488]" />
-                <div>
-                  <div className="text-sm font-semibold tabular-nums">{BRAND.homesDelivered} Homes</div>
-                  <div className="text-xs text-white/70">Across {BRAND.citiesCount} cities</div>
+              <div className="border-l border-[var(--gold)]/40 pl-3.5">
+                <div className="font-display text-2xl text-[var(--gold)] tabular-nums">
+                  {BRAND.homesDelivered}
+                </div>
+                <div className="text-[10px] font-semibold tracking-[0.18em] uppercase opacity-75">
+                  Homes Delivered
                 </div>
               </div>
             </div>
 
-            {/* Interactive Quick Estimator Console */}
-            <div className="rounded-lg border border-white/15 bg-[#1f1b18]/90 p-4 shadow-2xl backdrop-blur-md lg:col-span-7">
+            <div className="rounded-2xl border border-[var(--gold)]/30 bg-[#301019]/88 p-4 shadow-[var(--shadow-deep)] backdrop-blur-md lg:col-span-7">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <div className="text-xs font-medium text-[#d6cabe]">
-                    Instant Project Range in {selectedCity}
+                  <div className="text-[10px] font-semibold tracking-[0.18em] text-[var(--gold)] uppercase">
+                    Instant Project Range · {selectedCity}
                   </div>
-                  <div className="mt-0.5 text-lg font-semibold text-white tabular-nums">
+                  <div className="mt-1 font-display text-2xl font-medium text-[var(--ivory)] tabular-nums">
                     {quickScope === 'home'
                       ? `${formatINR(minEst)} – ${formatINR(maxEst)}`
                       : quickScope === 'kitchen'
                       ? '₹1.65L – ₹5.80L'
                       : '₹78,000 – ₹3.20L'}
-                    <span className="ml-2 text-xs font-normal text-white/65">est. turnkey range</span>
+                    <span className="ml-2 font-sans text-[11px] font-normal text-[var(--ivory)]/65">
+                      turnkey est.
+                    </span>
                   </div>
                 </div>
 
@@ -180,7 +286,7 @@ export function HeroShowcase({ selectedCity, onOpenQuote, onQuickEstimate }: Her
                     aria-label="Home configuration"
                     value={quickBhk}
                     onChange={(e) => setQuickBhk(e.target.value as BhkSize)}
-                    className="rounded-md border border-white/20 bg-[#2c2621] px-3 py-2 text-xs font-medium text-white focus:border-[var(--accent-terracotta)] focus:outline-none"
+                    className="rounded-full border border-[var(--gold)]/35 bg-[var(--burgundy)] px-3.5 py-2 text-xs font-semibold text-[var(--ivory)] focus:border-[var(--gold)] focus:outline-none"
                   >
                     {(['1 BHK', '2 BHK', '3 BHK', '4 BHK', 'Villa / Penthouse'] as BhkSize[]).map((b) => (
                       <option key={b} value={b}>
@@ -193,7 +299,7 @@ export function HeroShowcase({ selectedCity, onOpenQuote, onQuickEstimate }: Her
                     aria-label="Calculator scope"
                     value={quickScope}
                     onChange={(e) => setQuickScope(e.target.value as CalculatorMode)}
-                    className="rounded-md border border-white/20 bg-[#2c2621] px-3 py-2 text-xs font-medium text-white focus:border-[var(--accent-terracotta)] focus:outline-none"
+                    className="rounded-full border border-[var(--gold)]/35 bg-[var(--burgundy)] px-3.5 py-2 text-xs font-semibold text-[var(--ivory)] focus:border-[var(--gold)] focus:outline-none"
                   >
                     <option value="home">Full Home</option>
                     <option value="kitchen">Modular Kitchen</option>
@@ -203,47 +309,15 @@ export function HeroShowcase({ selectedCity, onOpenQuote, onQuickEstimate }: Her
                   <button
                     type="button"
                     onClick={() => onQuickEstimate(quickBhk, quickScope)}
-                    className="rounded-md bg-white px-4 py-2 text-xs font-semibold text-[var(--ink-espresso)] transition hover:bg-[var(--bg-linen)]"
+                    className="btn-pill btn-gold px-4 py-2.5"
                   >
                     Open Full BOQ
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Slide Switcher Controls */}
-        <div className="absolute right-6 top-6 z-20 flex items-center gap-2">
-          <div className="mr-2 flex items-center gap-1.5">
-            {HERO_SLIDES.map((s, idx) => (
-              <button
-                key={s.id}
-                type="button"
-                aria-label={`Show slide ${idx + 1}`}
-                onClick={() => setSlideIdx(idx)}
-                className={`h-1.5 rounded-full transition-all ${
-                  idx === slideIdx ? 'w-7 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'
-                }`}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            aria-label="Previous slide"
-            onClick={() => setSlideIdx((slideIdx - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur-sm hover:bg-black/50"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Next slide"
-            onClick={() => setSlideIdx((slideIdx + 1) % HERO_SLIDES.length)}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur-sm hover:bg-black/50"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
         </div>
       </div>
     </section>

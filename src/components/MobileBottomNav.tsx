@@ -17,14 +17,14 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-travertine)] bg-white/95 px-2 py-1.5 backdrop-blur-md md:hidden"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--line)] bg-[#f5f0e8]/95 px-2 py-1.5 backdrop-blur-lg md:hidden"
     >
       <div className="grid grid-cols-5 items-center gap-1">
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className={`flex flex-col items-center justify-center rounded-md py-1 text-[10px] font-semibold ${
-            currentRoute === 'home' ? 'text-[var(--accent-crimson)]' : 'text-[var(--ink-stone)]'
+          className={`flex flex-col items-center justify-center rounded-lg py-1 text-[10px] font-semibold ${
+            currentRoute === 'home' ? 'text-[var(--burgundy)]' : 'text-[var(--muted)]'
           }`}
         >
           <Home className="mb-0.5 h-4 w-4" />
@@ -34,7 +34,7 @@ export function MobileBottomNav({
         <button
           type="button"
           onClick={onOpenStudio}
-          className="flex flex-col items-center justify-center rounded-md py-1 text-[10px] font-semibold text-[var(--ink-stone)] hover:text-[var(--ink-espresso)]"
+          className="flex flex-col items-center justify-center rounded-lg py-1 text-[10px] font-semibold text-[var(--muted)] hover:text-[var(--burgundy)]"
         >
           <Sparkles className="mb-0.5 h-4 w-4" />
           <span>Studio</span>
@@ -43,8 +43,8 @@ export function MobileBottomNav({
         <button
           type="button"
           onClick={() => onNavigate('calculators')}
-          className={`flex flex-col items-center justify-center rounded-md py-1 text-[10px] font-semibold ${
-            currentRoute === 'calculators' ? 'text-[var(--accent-crimson)]' : 'text-[var(--ink-stone)]'
+          className={`flex flex-col items-center justify-center rounded-lg py-1 text-[10px] font-semibold ${
+            currentRoute === 'calculators' ? 'text-[var(--burgundy)]' : 'text-[var(--muted)]'
           }`}
         >
           <Calculator className="mb-0.5 h-4 w-4" />
@@ -54,8 +54,8 @@ export function MobileBottomNav({
         <button
           type="button"
           onClick={() => onNavigate('design-ideas')}
-          className={`flex flex-col items-center justify-center rounded-md py-1 text-[10px] font-semibold ${
-            currentRoute === 'design-ideas' ? 'text-[var(--accent-crimson)]' : 'text-[var(--ink-stone)]'
+          className={`flex flex-col items-center justify-center rounded-lg py-1 text-[10px] font-semibold ${
+            currentRoute === 'design-ideas' ? 'text-[var(--burgundy)]' : 'text-[var(--muted)]'
           }`}
         >
           <LayoutGrid className="mb-0.5 h-4 w-4" />
@@ -65,7 +65,7 @@ export function MobileBottomNav({
         <button
           type="button"
           onClick={() => onOpenQuote('Mobile Bottom Bar CTA')}
-          className="flex flex-col items-center justify-center rounded-md bg-[var(--accent-crimson)] py-1.5 text-[10px] font-semibold text-white"
+          className="flex flex-col items-center justify-center rounded-full bg-[var(--burgundy)] py-1.5 text-[10px] font-bold text-[var(--gold)] shadow-sm"
         >
           <PhoneCall className="mb-0.5 h-4 w-4" />
           <span>Book</span>

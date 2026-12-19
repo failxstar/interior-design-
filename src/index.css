@@ -1,55 +1,259 @@
 @import "tailwindcss";
 
 :root {
-  --bg-ivory: #f8f6f1;
-  --bg-linen: #f3eee8;
+  /* Calvera Architectural Burgundy, Wine, Champagne Gold & Limestone Ivory Palette */
+  --burgundy: #481522;
+  --wine: #301019;
+  --gold: #c6a46a;
+  --gold-deep: #a98750;
+  --gold-soft: #dcc294;
+  --ivory: #f5f0e8;
+  --cream: #eae1d5;
+  --charcoal: #211c1c;
+  --muted: #6d625e;
+  --muted-light: rgba(245, 240, 232, 0.72);
+  --line: rgba(33, 28, 28, 0.14);
+  --line-soft: rgba(33, 28, 28, 0.08);
+  --line-light: rgba(245, 240, 232, 0.16);
+
+  /* Semantic aliases mapped cleanly across all components */
+  --bg-ivory: #f5f0e8;
+  --bg-linen: #eae1d5;
   --bg-white: #ffffff;
-  --surface-dark: #2e2824;
-  --surface-dark-elevated: #241f1b;
-  --ink-espresso: #2e2824;
-  --ink-stone: #7a6f5d;
-  --ink-muted: #9b9082;
-  --accent-crimson: #eb595f;
-  --accent-crimson-hover: #bc474c;
-  --accent-terracotta: #c17b5f;
-  --accent-sage: #6b8e6f;
-  --border-travertine: #c8bba8;
-  --border-subtle: #e3dcd0;
-  --border-dark: #433b35;
-  --font-serif: 'Noto Serif', Georgia, serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --surface-dark: #301019;
+  --surface-dark-elevated: #481522;
+  --ink-espresso: #211c1c;
+  --ink-stone: #6d625e;
+  --ink-muted: #93867f;
+  --accent-crimson: #481522;
+  --accent-crimson-hover: #301019;
+  --accent-terracotta: #a98750;
+  --accent-sage: #58725b;
+  --border-travertine: rgba(33, 28, 28, 0.16);
+  --border-subtle: rgba(33, 28, 28, 0.09);
+  --border-dark: rgba(245, 240, 232, 0.16);
+
+  --font-serif: 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+  --font-sans: 'Manrope', 'Helvetica Neue', Arial, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-soft: 0 28px 70px -30px rgba(33, 28, 28, 0.32);
+  --shadow-deep: 0 40px 90px -34px rgba(16, 5, 9, 0.65);
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-    background-color: var(--bg-ivory);
-    color: var(--ink-espresso);
+    background-color: var(--ivory);
+    color: var(--charcoal);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
 
   body {
     margin: 0;
-    background-color: var(--bg-ivory);
-    color: var(--ink-espresso);
-    overflow-x: hidden;
+    background-color: var(--ivory);
+    color: var(--charcoal);
+    overflow-x: clip;
   }
 
-  h1, h2, .font-display {
+  h1, h2, h3, .font-display {
     font-family: var(--font-serif);
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background: var(--gold);
+    color: var(--wine);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  section[id] {
+    scroll-margin-top: 108px;
   }
 }
 
-.ui-eyebrow {
-  font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1rem;
-  letter-spacing: 0.18em;
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 3000;
+  padding: 0.7rem 1.15rem;
+  background: var(--gold);
+  color: var(--wine);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  border-radius: 999px;
+  transform: translateY(-180%);
+  transition: transform 0.3s var(--ease);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Explicit compositor-friendly card lift */
+.card-editorial {
+  transition:
+    transform 0.55s var(--ease),
+    border-color 0.4s var(--ease),
+    box-shadow 0.55s var(--ease);
+}
+
+.card-editorial:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-deep);
+  box-shadow: var(--shadow-soft);
+}
+
+.overscroll-contain {
+  overscroll-behavior: contain;
+}
+
+.ui-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.gold-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: currentColor;
+  flex: none;
+}
+
+.statement {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.03;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.statement em {
+  font-style: italic;
+  color: var(--gold-deep);
+}
+
+.statement-light em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+/* Architectural hairline section header */
+.section-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding-top: 1rem;
+  margin-bottom: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.section-topline-light {
+  border-top-color: var(--line-light);
+}
+
+@layer components {
+  /* Gallery-grade pill buttons matching Calvera */
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+      background-color 0.4s var(--ease),
+      color 0.4s var(--ease),
+      border-color 0.4s var(--ease),
+      box-shadow 0.4s var(--ease),
+      transform 0.4s var(--ease);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.btn-pill:active {
+  transform: translateY(1px);
+}
+
+.btn-gold {
+  background-color: var(--gold);
+  color: var(--wine);
+  border: 1px solid var(--gold);
+}
+
+.btn-gold:hover {
+  background-color: var(--gold-soft);
+  border-color: var(--gold-soft);
+  box-shadow: 0 16px 34px -16px rgba(198, 164, 106, 0.72);
+}
+
+.btn-burgundy {
+  background-color: var(--burgundy);
+  color: var(--ivory);
+  border: 1px solid var(--burgundy);
+}
+
+.btn-burgundy:hover {
+  background-color: var(--wine);
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 18px 36px -20px rgba(48, 16, 25, 0.8);
+}
+
+.btn-outline-dark {
+  background-color: transparent;
+  color: var(--charcoal);
+  border: 1px solid rgba(33, 28, 28, 0.32);
+}
+
+.btn-outline-dark:hover {
+  background-color: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--ivory);
+}
+
+.btn-outline-light {
+  background-color: transparent;
+  color: var(--ivory);
+  border: 1px solid rgba(245, 240, 232, 0.42);
+}
+
+.btn-outline-light:hover {
+  background-color: var(--ivory);
+  border-color: var(--ivory);
+  color: var(--wine);
 }
 
 .tabular-nums {
@@ -59,38 +263,63 @@
 /* Subtle architectural grid overlay for studio panels */
 .bg-arch-grid {
   background-image:
-    linear-gradient(to right, rgba(200, 187, 168, 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(200, 187, 168, 0.22) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgba(33, 28, 28, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(33, 28, 28, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
 .bg-arch-grid-dark {
   background-image:
-    linear-gradient(to right, rgba(248, 246, 241, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(248, 246, 241, 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgba(198, 164, 106, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(198, 164, 106, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
-/* Custom slim scrollbars */
+/* Monumental footer watermark */
+.footer-wordmark {
+  font-family: var(--font-serif);
+  font-size: clamp(4.2rem, 21vw, 19rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 0.78;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  color: rgba(245, 240, 232, 0.06);
+}
+
+/* Subtle entrance transition */
+@keyframes fadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-rise {
+  animation: fadeRise 0.65s var(--ease) both;
+}
+
+/* Custom slim architectural scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-linen);
+  background: var(--wine);
 }
 ::-webkit-scrollbar-thumb {
-  background: #c8bba8;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #7a6f5d;
+  background: var(--gold-deep);
+  border-radius: 999px;
+  border: 2px solid var(--wine);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

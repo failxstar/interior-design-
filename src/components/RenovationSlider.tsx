@@ -100,7 +100,7 @@ export function RenovationSlider({ onOpenQuote }: RenovationSliderProps) {
               </div>
 
               {/* Labels */}
-              <span className="pointer-events-none absolute left-4 top-4 rounded-sm bg-[#1c1815]/80 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+              <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-[var(--wine)]/85 px-3 py-1 text-xs font-semibold text-[var(--gold)] backdrop-blur-sm">
                 Day 01 · Bare Concrete Shell
               </span>
               <span className="pointer-events-none absolute right-4 top-4 rounded-sm bg-white/92 px-3 py-1 text-xs font-semibold text-[var(--ink-espresso)] backdrop-blur-sm">

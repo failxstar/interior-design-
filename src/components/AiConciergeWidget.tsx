@@ -108,16 +108,16 @@ export function AiConciergeWidget({
   return (
     <div className="fixed bottom-16 right-3 z-40 md:bottom-5 md:right-5">
       {open ? (
-        <div className="flex h-[480px] w-[350px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-[var(--border-travertine)] bg-[var(--bg-ivory)] shadow-2xl">
+        <div className="flex h-[480px] w-[350px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[var(--gold)]/35 bg-[var(--ivory)] shadow-[var(--shadow-deep)]">
           {/* Header */}
-          <div className="flex items-center justify-between bg-[var(--surface-dark)] px-4 py-3.5 text-white">
+          <div className="flex items-center justify-between bg-[var(--wine)] px-4 py-3.5 text-[var(--ivory)]">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent-crimson)]">
-                <Sparkles className="h-4 w-4 text-white" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--gold)] text-[var(--wine)]">
+                <Sparkles className="h-4 w-4" />
               </span>
               <div>
                 <div className="text-sm font-semibold">{BRAND.name} Design Concierge</div>
-                <div className="text-[11px] text-[#c8bba8]">Instant specs & BOQ guidance</div>
+                <div className="text-[11px] text-[var(--gold)]">Instant specs & BOQ guidance</div>
               </div>
             </div>
             <button
@@ -204,10 +204,10 @@ export function AiConciergeWidget({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Ask Interior Concierge"
-          className="flex items-center gap-2 rounded-full border border-white/15 bg-[var(--surface-dark)] p-2.5 text-xs font-semibold text-white shadow-2xl transition hover:bg-[#3b342f] sm:px-4 sm:py-2.5"
+          className="flex items-center gap-2 rounded-full border border-[var(--gold)]/45 bg-[var(--wine)] p-2 text-xs font-semibold text-[var(--ivory)] shadow-[var(--shadow-deep)] transition hover:border-[var(--gold)] hover:bg-[var(--burgundy)] sm:px-4 sm:py-2"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-crimson)]">
-            <MessageSquare className="h-3.5 w-3.5 text-white" />
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--gold)] text-[var(--wine)]">
+            <MessageSquare className="h-3.5 w-3.5" />
           </span>
           <span className="hidden sm:inline">Ask Concierge</span>
         </button>

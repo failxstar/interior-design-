@@ -134,7 +134,7 @@ export function OfferingsPage({
                         className={`absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold shadow-lg transition tabular-nums ${
                           active
                             ? 'z-20 scale-115 border-white bg-[var(--accent-crimson)] text-white'
-                            : 'z-10 border-white bg-[#2e2824]/90 text-white hover:bg-[var(--accent-terracotta)]'
+                            : 'z-10 border-white bg-[var(--wine)]/90 text-[var(--gold)] hover:bg-[var(--burgundy)]'
                         }`}
                       >
                         {pin.num}
@@ -250,7 +250,7 @@ export function OfferingsPage({
                         className={`absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-xs font-bold shadow-lg transition tabular-nums ${
                           active
                             ? 'z-20 scale-115 border-white bg-[var(--accent-crimson)] text-white'
-                            : 'z-10 border-white bg-[#2e2824]/90 text-white hover:bg-[var(--accent-terracotta)]'
+                            : 'z-10 border-white bg-[var(--wine)]/90 text-[var(--gold)] hover:bg-[var(--burgundy)]'
                         }`}
                       >
                         {pin.num}

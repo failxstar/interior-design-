@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Home, UtensilsCrossed, DoorClosed, ArrowRight, ShieldCheck, MapPin, Users, Award } from 'lucide-react';
+import Lenis from 'lenis';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { Home, UtensilsCrossed, DoorClosed, ArrowUpRight, ShieldCheck, MapPin, Users, Award } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { HeroShowcase } from './components/HeroShowcase';
 import { OfferingsSection } from './components/OfferingsSection';
@@ -8,6 +10,12 @@ import { DesignGallery } from './components/DesignGallery';
 import { PortfolioAndReviews } from './components/PortfolioAndReviews';
 import { AiConciergeWidget } from './components/AiConciergeWidget';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import {
+  ArchitecturalPreloader,
+  EditorialCursor,
+  RevealBlock,
+  ScrollProgressHairline,
+} from './components/MotionEffects';
 import {
   CitiesModal,
   DesignBoardDrawer,
@@ -31,6 +39,7 @@ import { BRAND } from './data/brand';
 const STORAGE_IDEAS_KEY = 'livora_saved_ideas_v1';
 const STORAGE_ESTIMATES_KEY = 'livora_saved_estimates_v1';
 const STORAGE_CITY_KEY = 'livora_selected_city_v1';
+const EASE_CALVERA = [0.22, 1, 0.36, 1] as const;
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>('home');
@@ -64,6 +73,26 @@ export default function App() {
   const [boardOpen, setBoardOpen] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [quoteContext, setQuoteContext] = useState('');
+
+  // Lenis inertial smooth scrolling (respecting reduced motion)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_CITY_KEY, selectedCity);
@@ -127,238 +156,268 @@ export default function App() {
       setRoute('home');
       setTimeout(() => {
         document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
-      }, 120);
+      }, 150);
     } else {
       document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-ivory)] pb-14 text-[var(--ink-espresso)] md:pb-0">
-      <Navbar
-        currentRoute={route}
-        selectedCity={selectedCity}
-        savedCount={savedIdeas.length + savedEstimates.length}
-        onNavigate={handleNavigate}
-        onOpenCities={() => setCitiesOpen(true)}
-        onOpenBoard={() => setBoardOpen(true)}
-        onOpenQuote={openQuoteWithContext}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[var(--ivory)] pb-14 text-[var(--charcoal)] md:pb-0">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
 
-      <main>
-        {route === 'home' && (
-          <>
-            <HeroShowcase
-              selectedCity={selectedCity}
-              onOpenQuote={openQuoteWithContext}
-              onQuickEstimate={handleQuickEstimate}
-            />
+        <ArchitecturalPreloader />
+        <ScrollProgressHairline />
+        <EditorialCursor />
 
-            {/* Trust USP Strip */}
-            <section className="border-b border-[var(--border-subtle)] bg-white py-5">
-              <div className="mx-auto grid max-w-[1360px] grid-cols-2 gap-4 px-4 sm:px-6 md:grid-cols-4 md:gap-6 lg:px-8">
-                {[
-                  { icon: Award, stat: '1.5 Lakh+', label: 'HOMES DELIVERED' },
-                  { icon: MapPin, stat: `${BRAND.citiesCount} Cities`, label: 'ACROSS INDIA' },
-                  { icon: Users, stat: BRAND.designersCount, label: 'DESIGNERS' },
-                  { icon: ShieldCheck, stat: 'Lifetime*', label: 'WARRANTY' },
-                ].map((usp) => {
-                  const Icon = usp.icon;
-                  return (
-                    <div key={usp.label} className="flex items-center gap-2.5">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--bg-linen)] text-[var(--accent-terracotta)]">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <div>
-                        <div className="font-display text-lg font-semibold text-[var(--ink-espresso)] tabular-nums sm:text-xl">
-                          {usp.stat}
-                        </div>
-                        <div className="text-[10px] font-semibold tracking-[0.12em] text-[var(--ink-stone)] uppercase">
-                          {usp.label}
-                        </div>
-                      </div>
+        <Navbar
+          currentRoute={route}
+          selectedCity={selectedCity}
+          savedCount={savedIdeas.length + savedEstimates.length}
+          onNavigate={handleNavigate}
+          onOpenCities={() => setCitiesOpen(true)}
+          onOpenBoard={() => setBoardOpen(true)}
+          onOpenQuote={openQuoteWithContext}
+        />
+
+        <main id="main-content" tabIndex={-1} className="overflow-x-clip">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={route}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.36, ease: EASE_CALVERA }}
+            >
+              {route === 'home' && (
+                <>
+                  <HeroShowcase
+                    selectedCity={selectedCity}
+                    onOpenQuote={openQuoteWithContext}
+                    onQuickEstimate={handleQuickEstimate}
+                  />
+
+                  {/* Trust USP Strip */}
+                  <section className="border-b border-[var(--line)] bg-[#faf7f2] py-6">
+                    <div className="mx-auto grid max-w-[1360px] grid-cols-2 gap-4 px-4 sm:px-6 md:grid-cols-4 md:gap-6 lg:px-10">
+                      {[
+                        { icon: Award, stat: '1.5 Lakh+', label: 'HOMES DELIVERED' },
+                        { icon: MapPin, stat: `${BRAND.citiesCount} Cities`, label: 'ACROSS INDIA' },
+                        { icon: Users, stat: BRAND.designersCount, label: 'DESIGNERS' },
+                        { icon: ShieldCheck, stat: 'Lifetime*', label: 'STRUCTURAL WARRANTY' },
+                      ].map((usp) => {
+                        const Icon = usp.icon;
+                        return (
+                          <div key={usp.label} className="flex items-center gap-3">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--gold)]/40 bg-[var(--cream)] text-[var(--burgundy)]">
+                              <Icon className="h-4 w-4" aria-hidden="true" />
+                            </span>
+                            <div>
+                              <div className="font-display text-xl font-medium text-[var(--charcoal)] tabular-nums sm:text-2xl">
+                                {usp.stat}
+                              </div>
+                              <div className="text-[10px] font-semibold tracking-[0.16em] text-[var(--muted)] uppercase">
+                                {usp.label}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
-                  );
-                })}
-              </div>
-            </section>
+                  </section>
 
-            {/* Horizontal Swipe Offerings on Mobile, Grid on Desktop */}
-            <OfferingsSection
-              onSelectCalculator={(mode) => handleNavigate('calculators', { calcMode: mode })}
-              onOpenQuote={openQuoteWithContext}
-              onNavigate={handleNavigate}
-            />
+                  <OfferingsSection
+                    onSelectCalculator={(mode) => handleNavigate('calculators', { calcMode: mode })}
+                    onOpenQuote={openQuoteWithContext}
+                    onNavigate={handleNavigate}
+                  />
 
-            {/* Dark Price Estimator Launchpad (directs into guided /calculators wizards) */}
-            <section className="border-b border-[var(--border-dark)] bg-[#2e2824] py-12 text-white md:py-16">
-              <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-                <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-                  <div>
-                    <span className="ui-eyebrow text-[#e6a488]">Transparent Planning</span>
-                    <h2 className="font-display mt-1.5 text-3xl font-normal text-white sm:text-5xl">
-                      Interior <em className="italic text-[#e6a488]">Price Estimator</em>
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('calculators', { calcMode: 'home' })}
-                    className="inline-flex items-center gap-2 self-start rounded-sm border border-white/25 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10 md:self-auto"
-                  >
-                    Open Unlocked BOQ Wizard
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                <div className="mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:mt-8 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0">
-                  {(
-                    [
-                      {
-                        mode: 'home',
-                        icon: Home,
-                        title: 'Full Home Interior',
-                        desc: '1–4+ BHK turnkey BOQ including ceiling, painting, kitchen & wardrobes.',
-                      },
-                      {
-                        mode: 'kitchen',
-                        icon: UtensilsCrossed,
-                        title: 'Modular Kitchen',
-                        desc: 'L, U, Parallel, Straight or Island layout with live wall measurements.',
-                      },
-                      {
-                        mode: 'wardrobe',
-                        icon: DoorClosed,
-                        title: 'Modular Wardrobe',
-                        desc: 'Sliding or swing shutters, MDF/HDF-HMR cores, lofts & organizers.',
-                      },
-                    ] as const
-                  ).map((card) => {
-                    const Icon = card.icon;
-                    return (
-                      <div
-                        key={card.mode}
-                        className="flex w-[78vw] max-w-[300px] shrink-0 snap-start flex-col justify-between rounded-lg bg-white p-5 text-[var(--ink-espresso)] md:w-auto md:max-w-none md:p-6"
-                      >
-                        <div>
-                          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[var(--bg-linen)] text-[var(--accent-terracotta)]">
-                            <Icon className="h-4 w-4" />
-                          </span>
-                          <h3 className="font-display mt-3 text-2xl font-medium">{card.title}</h3>
-                          <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-stone)]">
-                            {card.desc}
-                          </p>
+                  {/* Monumental Burgundy Price Estimator Launchpad */}
+                  <section className="border-b border-[var(--line-light)] bg-[var(--burgundy)] py-14 text-[var(--ivory)] md:py-24">
+                    <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
+                      <div className="section-topline section-topline-light">
+                        <div className="ui-eyebrow text-[var(--ivory)]">
+                          <span className="text-[var(--gold)]">02</span>
+                          <span>Transparent Cost Engine</span>
                         </div>
+                        <span className="text-[10px] font-semibold tracking-[0.2em] text-[var(--ivory)]/60 uppercase">
+                          Unlocked BOQ · Zero Lead Gate
+                        </span>
+                      </div>
+
+                      <RevealBlock className="flex flex-col justify-between gap-4 pb-8 md:flex-row md:items-end">
+                        <h2 className="statement statement-light text-3xl text-[var(--ivory)] sm:text-5xl">
+                          Interior <em>Price Estimator</em>
+                        </h2>
                         <button
                           type="button"
-                          onClick={() => handleNavigate('calculators', { calcMode: card.mode })}
-                          className="mt-5 w-full rounded-sm border border-[var(--ink-espresso)] py-2 text-xs font-semibold text-[var(--ink-espresso)] transition hover:bg-[var(--ink-espresso)] hover:text-white"
+                          onClick={() => handleNavigate('calculators', { calcMode: 'home' })}
+                          className="btn-pill btn-gold self-start px-5 py-2.5 md:self-auto"
                         >
-                          CALCULATE
+                          Open Unlocked BOQ Wizard
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
+                      </RevealBlock>
+
+                      <div className="mt-4 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0">
+                        {(
+                          [
+                            {
+                              mode: 'home',
+                              icon: Home,
+                              title: 'Full Home Interior',
+                              desc: '1–4+ BHK turnkey BOQ including ceiling, painting, kitchen & wardrobes.',
+                            },
+                            {
+                              mode: 'kitchen',
+                              icon: UtensilsCrossed,
+                              title: 'Modular Kitchen',
+                              desc: 'L, U, Parallel, Straight or Island layout with live wall measurements.',
+                            },
+                            {
+                              mode: 'wardrobe',
+                              icon: DoorClosed,
+                              title: 'Modular Wardrobe',
+                              desc: 'Sliding or swing shutters, MDF/HDF-HMR cores, lofts & organizers.',
+                            },
+                          ] as const
+                        ).map((card, i) => {
+                          const Icon = card.icon;
+                          return (
+                            <RevealBlock
+                              key={card.mode}
+                              delay={i * 0.08}
+                              className="w-[78vw] max-w-[300px] shrink-0 snap-start md:w-auto md:max-w-none"
+                            >
+                              <div
+                                data-cursor="Calculate"
+                                className="card-editorial flex h-full flex-col justify-between rounded-2xl border border-[var(--gold)]/30 bg-[var(--ivory)] p-6 text-[var(--charcoal)] shadow-[var(--shadow-deep)] md:p-7"
+                              >
+                                <div>
+                                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--burgundy)] text-[var(--gold)]">
+                                    <Icon className="h-4 w-4" aria-hidden="true" />
+                                  </span>
+                                  <h3 className="font-display mt-4 text-2xl font-medium">{card.title}</h3>
+                                  <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
+                                    {card.desc}
+                                  </p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleNavigate('calculators', { calcMode: card.mode })}
+                                  className="btn-pill btn-outline-dark mt-6 w-full py-2.5"
+                                >
+                                  Calculate Cost
+                                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                </button>
+                              </div>
+                            </RevealBlock>
+                          );
+                        })}
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
+                    </div>
+                  </section>
 
-            {/* Compact Tabbed Interactive Studio Hub (Replaces 4 tall stacked walls!) */}
-            <InteractiveStudioHub onOpenQuote={openQuoteWithContext} />
+                  <InteractiveStudioHub onOpenQuote={openQuoteWithContext} />
 
-            {/* Horizontal Swipe Design Ideas on Mobile */}
-            <DesignGallery
-              savedIds={savedIdeas.map((i) => i.id)}
-              onToggleSave={handleToggleSaveIdea}
-              onBookDesign={(idea) =>
-                openQuoteWithContext(`Room Design: ${idea.title} (${idea.estimatedCost})`)
-              }
-              onViewAll={() => handleNavigate('design-ideas')}
-            />
+                  <DesignGallery
+                    savedIds={savedIdeas.map((i) => i.id)}
+                    onToggleSave={handleToggleSaveIdea}
+                    onBookDesign={(idea) =>
+                      openQuoteWithContext(`Room Design: ${idea.title} (${idea.estimatedCost})`)
+                    }
+                    onViewAll={() => handleNavigate('design-ideas')}
+                  />
 
-            {/* Tabbed Delivered Homes / Studios / Reviews / Warranty + Compact FAQs + Banner + Collapsible Footer */}
-            <PortfolioAndReviews
-              onOpenQuote={openQuoteWithContext}
-              onOpenCities={() => setCitiesOpen(true)}
-              onNavigate={handleNavigate}
-            />
-          </>
-        )}
+                  <PortfolioAndReviews
+                    onOpenQuote={openQuoteWithContext}
+                    onOpenCities={() => setCitiesOpen(true)}
+                    onNavigate={handleNavigate}
+                  />
+                </>
+              )}
 
-        {route === 'offerings' && (
-          <OfferingsPage
-            activeTab={offeringTab}
-            onTabChange={setOfferingTab}
-            onOpenQuote={openQuoteWithContext}
-            onGoCalculator={(mode) => handleNavigate('calculators', { calcMode: mode })}
-          />
-        )}
+              {route === 'offerings' && (
+                <OfferingsPage
+                  activeTab={offeringTab}
+                  onTabChange={setOfferingTab}
+                  onOpenQuote={openQuoteWithContext}
+                  onGoCalculator={(mode) => handleNavigate('calculators', { calcMode: mode })}
+                />
+              )}
 
-        {route === 'calculators' && (
-          <CalculatorsPage
-            mode={calculatorMode}
-            selectedCity={selectedCity}
-            onModeChange={setCalculatorMode}
-            onSaveEstimate={handleSaveEstimate}
-            onOpenQuote={openQuoteWithContext}
-          />
-        )}
+              {route === 'calculators' && (
+                <CalculatorsPage
+                  mode={calculatorMode}
+                  selectedCity={selectedCity}
+                  onModeChange={setCalculatorMode}
+                  onSaveEstimate={handleSaveEstimate}
+                  onOpenQuote={openQuoteWithContext}
+                />
+              )}
 
-        {route === 'design-ideas' && (
-          <DesignIdeasPage
-            savedIds={savedIdeas.map((i) => i.id)}
-            onToggleSave={handleToggleSaveIdea}
-            onOpenQuote={openQuoteWithContext}
-            onGoCalculator={(mode) => handleNavigate('calculators', { calcMode: mode })}
-          />
-        )}
+              {route === 'design-ideas' && (
+                <DesignIdeasPage
+                  savedIds={savedIdeas.map((i) => i.id)}
+                  onToggleSave={handleToggleSaveIdea}
+                  onOpenQuote={openQuoteWithContext}
+                  onGoCalculator={(mode) => handleNavigate('calculators', { calcMode: mode })}
+                />
+              )}
 
-        {route === 'portfolio' && <PortfolioPage onOpenQuote={openQuoteWithContext} />}
+              {route === 'portfolio' && <PortfolioPage onOpenQuote={openQuoteWithContext} />}
 
-        {route === 'experience-centres' && (
-          <ExperienceCentresPage onOpenQuote={openQuoteWithContext} />
-        )}
+              {route === 'experience-centres' && (
+                <ExperienceCentresPage onOpenQuote={openQuoteWithContext} />
+              )}
 
-        {route === 'how-it-works' && <HowItWorksPage onOpenQuote={openQuoteWithContext} />}
+              {route === 'how-it-works' && <HowItWorksPage onOpenQuote={openQuoteWithContext} />}
 
-        {route === 'magazine' && <MagazinePage onOpenQuote={openQuoteWithContext} />}
-      </main>
+              {route === 'magazine' && <MagazinePage onOpenQuote={openQuoteWithContext} />}
+            </motion.div>
+          </AnimatePresence>
+        </main>
 
-      <MobileBottomNav
-        currentRoute={route}
-        onNavigate={(r) => handleNavigate(r)}
-        onOpenStudio={jumpToStudio}
-        onOpenQuote={openQuoteWithContext}
-      />
+        <MobileBottomNav
+          currentRoute={route}
+          onNavigate={(r) => handleNavigate(r)}
+          onOpenStudio={jumpToStudio}
+          onOpenQuote={openQuoteWithContext}
+        />
 
-      <CitiesModal
-        open={citiesOpen}
-        selectedCity={selectedCity}
-        onSelectCity={setSelectedCity}
-        onClose={() => setCitiesOpen(false)}
-      />
+        <CitiesModal
+          open={citiesOpen}
+          selectedCity={selectedCity}
+          onSelectCity={setSelectedCity}
+          onClose={() => setCitiesOpen(false)}
+        />
 
-      <DesignBoardDrawer
-        open={boardOpen}
-        savedIdeas={savedIdeas}
-        savedEstimates={savedEstimates}
-        onClose={() => setBoardOpen(false)}
-        onRemoveIdea={(id) => setSavedIdeas((prev) => prev.filter((i) => i.id !== id))}
-        onRemoveEstimate={(id) => setSavedEstimates((prev) => prev.filter((e) => e.id !== id))}
-        onBookBoard={handleBookFromBoard}
-      />
+        <DesignBoardDrawer
+          open={boardOpen}
+          savedIdeas={savedIdeas}
+          savedEstimates={savedEstimates}
+          onClose={() => setBoardOpen(false)}
+          onRemoveIdea={(id) => setSavedIdeas((prev) => prev.filter((i) => i.id !== id))}
+          onRemoveEstimate={(id) => setSavedEstimates((prev) => prev.filter((e) => e.id !== id))}
+          onBookBoard={handleBookFromBoard}
+        />
 
-      <QuoteModal
-        open={quoteOpen}
-        selectedCity={selectedCity}
-        contextNote={quoteContext}
-        onClose={() => setQuoteOpen(false)}
-      />
+        <QuoteModal
+          open={quoteOpen}
+          selectedCity={selectedCity}
+          contextNote={quoteContext}
+          onClose={() => setQuoteOpen(false)}
+        />
 
-      <AiConciergeWidget
-        selectedCity={selectedCity}
-        onJumpCalculator={(mode) => handleNavigate('calculators', { calcMode: mode })}
-        onOpenQuote={openQuoteWithContext}
-      />
-    </div>
+        <AiConciergeWidget
+          selectedCity={selectedCity}
+          onJumpCalculator={(mode) => handleNavigate('calculators', { calcMode: mode })}
+          onOpenQuote={openQuoteWithContext}
+        />
+      </div>
+    </MotionConfig>
   );
 }

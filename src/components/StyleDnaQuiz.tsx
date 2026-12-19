@@ -174,10 +174,10 @@ export function StyleDnaQuiz({ onApplyRecommendation }: StyleDnaQuizProps) {
                   alt={result.name}
                   className="h-full w-full object-cover transition duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1c1815]/80 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#301019]/85 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between text-white">
                   <div>
-                    <div className="text-xs font-medium text-[#e6a488]">
+                    <div className="text-xs font-semibold text-[var(--gold)]">
                       {allAnswered ? 'Your Matched Style DNA' : 'Live Preview — Answer all 3 to lock'}
                     </div>
                     <h3 className="font-display text-2xl font-semibold sm:text-3xl">{result.name}</h3>
